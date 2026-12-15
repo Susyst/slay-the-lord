@@ -140,6 +140,52 @@ async function ordersScreen() {
   await panelScreen("STANDING ORDERS", draw, async () => {});
 }
 
+// ---------------------------------------------------------------- buttons
+// Bind each of the eight to whatever the console actually has wired to it. The row waits for a real
+// press, so this works with nothing but the console's own buttons -- no keyboard needed to set it up.
+async function buttonsScreen() {
+  let cur = 0, waiting = false, blurb = "";
+  const rows = () => BUTTONS.concat(["RESET", "BACK"]);
+  const draw = (c, t) => {
+    frameBox(c, 6, 16, 228, 118);
+    rows().forEach((b, i) => {
+      const y = 22 + i * 11, last = i >= BUTTONS.length;
+      const name = last ? (b === "RESET" ? "RESET TO DEFAULTS" : "BACK") : BUTTON_NAME[b];
+      drawText(c, name, 22, y, b === "BACK" ? "#e05050" : last ? "#e8c870" : INK);
+      if (!last) {
+        const v = waiting && i === cur ? (Math.floor(t / 180) % 2 ? "PRESS IT..." : "") : Input.label(b);
+        drawText(c, v, 226 - textWidth(v), y, waiting && i === cur ? "#7ad66a" : "#a8b8e0");
+      }
+      if (i === cur) cursor(c, 13, y);
+    });
+    const foot = blurb || (Input.padName ? "PAD: " + Input.padName.slice(0, 32).toUpperCase() : "NO PAD FOUND - KEYBOARD ONLY");
+    drawText(c, foot, 8, 138, "#8a8090", null);
+    drawText(c, waiting ? "B TO CANCEL" : "A TO BIND", 8, 148, "#8a8090", null);
+  };
+  await panelScreen("BUTTONS", draw, async k => {
+    if (waiting) return;                                        // Input.capture has the next press
+    const n = rows().length;
+    cur = listMove(cur, k, n);
+    if (!k.has("a")) return;
+    if (cur === n - 1) return "close";
+    if (cur === n - 2) { Input.reset(); Sound.fx("select"); blurb = "BINDINGS RESTORED."; return; }
+    const button = rows()[cur];
+    waiting = true; blurb = "";
+    Sound.fx("blip");
+    const src = await new Promise(res => {
+      Input.capture = res;
+      const bail = () => { if (Input.capture === res) { Input.capture = null; res(null); } };
+      setTimeout(bail, 6000);                                   // never strand the player on a dead row
+    });
+    waiting = false;
+    if (!src) { blurb = "NOTHING PRESSED."; return; }
+    if (src.kind === "key" && (src.key === "Escape" || src.key === "Backspace")) { blurb = "CANCELLED."; return; }
+    Input.bind(button, src);
+    Sound.fx("capture");
+    blurb = BUTTON_NAME[button] + " IS NOW " + Input.label(button) + ".";
+  });
+}
+
 // ---------------------------------------------------------------- options
 async function optionsScreen() {
   let cur = 0;
@@ -147,28 +193,30 @@ async function optionsScreen() {
     ["TEXT SPEED", ["SLOW", "NORMAL", "FAST"][Game.opts.text]],
     ["AUTO-RUN", Game.opts.autorun ? "ON  (hold B to walk)" : "OFF (hold B to run)"],
     ["SOUND", Game.muted ? "OFF" : "ON"],
-    ["FULLSCREEN", "PRESS A  (or F)"],
+    ["BUTTONS", Input.padName ? "PAD CONNECTED" : "PRESS A"],
+    ["FULLSCREEN", "PRESS A  (or F11)"],
     ["BACK", ""],
   ];
   const draw = (c) => {
-    frameBox(c, 10, 20, 220, 92);
+    frameBox(c, 10, 20, 220, 108);
     rows().forEach(([label, val], i) => {
       const y = 28 + i * 16;
       drawText(c, label, 26, y, i === rows().length - 1 ? "#e05050" : INK);
       if (val) drawText(c, val, 222 - textWidth(val), y, "#a8b8e0");
       if (i === cur) cursor(c, 17, y);
     });
-    drawText(c, "These stay with you, not with the save.", 10, 126, "#8a8090", null);
+    drawText(c, "These stay with you, not with the save.", 10, 134, "#8a8090", null);
   };
   await panelScreen("OPTIONS", draw, async k => {
-    cur = listMove(cur, k, 5);
+    cur = listMove(cur, k, 6);
     const left = k.has("left"), right = k.has("right"), a = k.has("a");
     if (!left && !right && !a) return;
     if (cur === 0) { Game.opts.text = (Game.opts.text + (left ? 2 : 1)) % 3; Sound.fx("blip"); Game.saveOpts(); }
     else if (cur === 1) { Game.opts.autorun = !Game.opts.autorun; Sound.fx("blip"); Game.saveOpts(); }
     else if (cur === 2) { Game.toggleSound(); Sound.fx("blip"); }
-    else if (cur === 3 && a) { toggleFullscreen(); }
-    else if (cur === 4 && a) return "close";
+    else if (cur === 3 && a) { Sound.fx("select"); await buttonsScreen(); }
+    else if (cur === 4 && a) { toggleFullscreen(); }
+    else if (cur === 5 && a) return "close";
   });
 }
 

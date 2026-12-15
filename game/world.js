@@ -182,6 +182,7 @@ const World = {
       if (this.onStep()) return;
     }
     if (k.has("start")) { Sound.fx("select"); this.menu = "main"; this.mcur = 0; return; }
+    if (k.has("select")) { Sound.fx("select"); return this.run(async () => { await mapScreen(); }); }   // the console's own shortcut to the chart
     if (p.act && Game.ticks - p.act.t0 < 20) return;
     if (k.has("a")) { if (this.interact() === "none") { this.act(p, "attack"); Sound.fx("swing"); return; } if (this.busy) return; }
     for (const d of ["up", "down", "left", "right"]) {

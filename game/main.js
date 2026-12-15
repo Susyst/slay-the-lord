@@ -63,25 +63,9 @@ async function toggleFullscreen() {
     if (document.fullscreenElement) await document.exitFullscreen(); else await document.documentElement.requestFullscreen();
   } catch (e) {}
 }
-addEventListener("keydown", e => { if (e.key === "F11" || (e.key === "f" && !e.repeat && Game.scene !== "name")) { e.preventDefault(); toggleFullscreen(); } });
-if (matchMedia("(pointer: coarse)").matches) document.getElementById("touch").hidden = false;
+addEventListener("keydown", e => { if (e.key === "F11" && !e.repeat) { e.preventDefault(); toggleFullscreen(); } });
 
-// ---------------------------------------------------------------- input
-let pressed = new Set();
-const KEYMAP = { ArrowUp: "up", ArrowDown: "down", ArrowLeft: "left", ArrowRight: "right", w: "up", s: "down", a: "left", d: "right",
-                 W: "up", S: "down", A: "left", D: "right", z: "a", Z: "a", " ": "a", x: "b", X: "b", Backspace: "b", Escape: "b", Shift: "b", Enter: "start" };
-function press(k) { pressed.add(k); Game.held.add(k); Sound.init(); }
-addEventListener("keydown", e => { const k = KEYMAP[e.key]; if (!k) return; e.preventDefault(); if (!e.repeat) press(k); else Game.held.add(k); });
-addEventListener("keyup", e => { const k = KEYMAP[e.key]; if (k) Game.held.delete(k); });
-addEventListener("blur", () => Game.held.clear());
-document.querySelectorAll("[data-key]").forEach(b => {
-  b.addEventListener("pointerdown", e => { e.preventDefault(); press(b.dataset.key); b.setPointerCapture?.(e.pointerId); });
-  const up = () => Game.held.delete(b.dataset.key);
-  b.addEventListener("pointerup", up); b.addEventListener("pointercancel", up);
-});
-let tapNext = null;
-cv.addEventListener("pointerdown", e => { const r = cv.getBoundingClientRect(); tapNext = { x: (e.clientX - r.left) / r.width * W, y: (e.clientY - r.top) / r.height * H }; press("a"); });
-for (const ev of ["pointerup", "pointercancel", "pointerleave"]) cv.addEventListener(ev, () => Game.held.delete("a"));
+// Input lives in input.js: the eight buttons, and the keyboard, pad and touch bindings that feed them.
 
 // ---------------------------------------------------------------- script runtime
 const waiters = [];
@@ -518,7 +502,8 @@ const STEP = 1000 / 60;
 let lastT = 0, acc = 0;
 function tick() {
   const ws = waiters.splice(0);                      // scripts that waited on the previous step wake after this one, so a key press is never seen twice
-  Game.keys = pressed; pressed = new Set(); Game.tap = tapNext; tapNext = null; Game.ticks++;
+  Input.poll();                                      // a pad reports levels, not events, so its edges are found here
+  Game.keys = Input.take(); Game.held = Input.down; Game.tap = tapNext; tapNext = null; Game.ticks++;
   if (Game.scene === "world" || Game.scene === "battle") Game.playtime += 1 / 60;
   if (Game.scene === "world" && World.map) World.update();
   else if (Game.scene === "battle" && Battle.active && Battle.mode !== "script") Battle.update();
