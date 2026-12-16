@@ -19,11 +19,19 @@ const Aarnav = {
   },
   label() { return String(this.hh).padStart(2, "0") + ":" + String(this.mm).padStart(2, "0"); },
 
+  // It has never once been on time. The appointment is the appointment; this is when it turns up.
+  LATE: 13,
+  arrival() { return (this.hh * 60 + this.mm + this.LATE) % 1440; },
+  arrivalLabel() {
+    const a = this.arrival();
+    return String(Math.floor(a / 60)).padStart(2, "0") + ":" + String(a % 60).padStart(2, "0");
+  },
+
   // the real clock on whatever this is running on, which on a console is its own
   due() {
-    const d = new Date();
-    if (d.getHours() !== this.hh || d.getMinutes() !== this.mm) return false;
-    const key = d.toDateString() + " " + this.hh + ":" + this.mm;
+    const d = new Date(), a = this.arrival();
+    if (d.getHours() * 60 + d.getMinutes() !== a) return false;
+    const key = d.toDateString() + " " + a;
     if (this.lastKey === key) return false;
     this.lastKey = key;
     return true;
@@ -105,6 +113,7 @@ World.update = function () {
       Sound.fx("select");
       this.run(async () => {
         await say("AARNAVMON stops, a hand's width off the ground, and turns to look at you.");
+        await say(`The dial on its belly reads ${Aarnav.label()}. It is ${Aarnav.LATE} minutes slow, and has been all its life.`);
         Aarnav.run = null;
         const lv = Math.max(12, ((Game.party[0] && Game.party[0].level) || 12) + 3);
         await startBattle({ foes: [makeMon("aarnavmon", lv)], bg: this.map.bg, music: "boss" });

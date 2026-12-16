@@ -207,10 +207,12 @@ async function appointmentScreen() {
     });
     const now = new Date();
     const clock = String(now.getHours()).padStart(2, "0") + ":" + String(now.getMinutes()).padStart(2, "0");
-    drawText(c, "SET TO  " + Aarnav.label(), 10, 102, "#8ee6ff", null);
-    drawText(c, "CLOCK NOW  " + clock + (Math.floor(t / 600) % 2 ? " " : ":"), 10, 114, "#a8b8e0", null);
-    wrapText("It crosses once at that time, each day, while you are out in the field.", 222)
-      .slice(0, 2).forEach((l, i) => drawText(c, l, 10, 130 + i * 11, "#8a8090", null));
+    drawText(c, "APPOINTMENT  " + Aarnav.label(), 10, 100, "#8ee6ff", null);
+    const late = "ARRIVES  " + Aarnav.arrivalLabel() + "   (" + Aarnav.LATE + " MIN LATE)";
+    drawText(c, late, 10, 111, "#e8c870", null);
+    drawText(c, "CLOCK NOW  " + clock + (Math.floor(t / 600) % 2 ? " " : ":"), 10, 122, "#a8b8e0", null);
+    wrapText("It has never once been on time. Set the hour; wait the thirteen.", 222)
+      .slice(0, 2).forEach((l, i) => drawText(c, l, 10, 136 + i * 11, "#8a8090", null));
   };
   await panelScreen("THE APPOINTMENT", draw, async k => {
     cur = listMove(cur, k, 4);
@@ -232,7 +234,7 @@ async function optionsScreen() {
     ["AUTO-RUN", Game.opts.autorun ? "ON  (hold B to walk)" : "OFF (hold B to run)"],
     ["SOUND", Game.muted ? "OFF" : "ON"],
     ["BUTTONS", Input.padName ? "PAD CONNECTED" : "PRESS A"],
-    ["THE APPOINTMENT", Aarnav.on ? Aarnav.label() : "OFF"],
+    ["THE APPOINTMENT", Aarnav.on ? Aarnav.label() + " +" + Aarnav.LATE : "OFF"],
     ["FULLSCREEN", "PRESS A  (or F11)"],
     ["BACK", ""],
   ];
