@@ -76,7 +76,13 @@ const MOVES = {"Gleam Strike": {"type": "LIGHT", "pow": 40, "acc": 100, "pp": 30
   "Thick Hide": {"type": "PRIMAL", "pow": 0, "acc": 999, "pp": 15, "desc": "DEF+1 HEAL 20%", "fx": {"heal": 0.2, "selfs": [["dfn", 1]]}},
   "Sunder Howl": {"type": "PRIMAL", "pow": 100, "acc": 95, "pp": 5, "desc": "FOE DEF-1", "fx": {"foeChance": ["dfn", -1, 1]}},
   "Ruin Charge": {"type": "PRIMAL", "pow": 95, "acc": 90, "pp": 10, "desc": "RECOIL", "recoil": 0.25}};
-const SPECIES = {"lumkit": {"name": "LUMKIT", "types": ["LIGHT"], "type": "LIGHT", "base": {"hp": 71, "atk": 85, "dfn": 64, "spd": 85},
+const SPECIES = {
+"aarnavmon": {"name": "AARNAVMON", "types": ["ZEN", "LIGHT"], "type": "ZEN",
+  "base": {"hp": 96, "atk": 104, "dfn": 92, "spd": 118}, "exp": 212,
+  "learn": {"1": ["Temple Bell", "Sixth Sense"], "10": ["Centering"], "18": ["Ripple Mind"], "26": ["Halo Lance"],
+            "34": ["Inner Calm"], "42": ["Equinox"], "50": ["Lotus Ascension"], "58": ["Solar Crown"]},
+  "dex": "Keeps one appointment a day and will not say with whom. Floats a hand's width off the ground, always."},
+"lumkit": {"name": "LUMKIT", "types": ["LIGHT"], "type": "LIGHT", "base": {"hp": 71, "atk": 85, "dfn": 64, "spd": 85},
   "exp": 66, "learn": {"1": ["Gleam Strike", "Shining Ward"], "5": ["Flash"], "9": ["Lumen Rush"], "12": ["Radiant Pulse"], "17": ["Halo Lance"], "21": ["Meditate"], "24": ["Purify"], "29": ["Dawnbreak"], "33": ["Still Water Blade"], "38": ["Solar Crown"], "43": ["Centering"], "48": ["Sunflare"], "53": ["Mountain Breath"]},
   "dex": "Lion cub whose mane glows like coals at dawn.", "evo": {"to": "solmane", "lv": 12}},
   "solmane": {"name": "SOLMANE", "types": ["LIGHT"], "type": "LIGHT", "base": {"hp": 95, "atk": 112, "dfn": 85, "spd": 105},
