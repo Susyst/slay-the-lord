@@ -590,7 +590,7 @@ const World = {
       });
     }
     A.globalCompositeOperation = "source-atop";
-    const tint = { night: "rgba(14,16,44,0.4)", dusk: "rgba(44,18,62,0.3)" }[this.map.mood];
+    const tint = { night: "rgba(14,16,44,0.28)", dusk: "rgba(44,18,62,0.17)" }[this.map.mood];   // eased: 0.4/0.3 buried the art
     if (tint) { A.fillStyle = tint; A.fillRect(0, 0, W, H); }
     for (const L of tint ? this.map.lights || [] : []) {
       const lx = L.x - cx, ly = L.y - cy; if (lx < -60 || ly < -60 || lx > W + 60 || ly > H + 60) continue;

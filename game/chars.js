@@ -6,31 +6,31 @@ const CW = 48, LIFT = -2;
 // Vertical squash: body compresses toward the feet, head a little less, so everyone stands ~24px tall.
 const FEET_Y = 43, NECK_Y = 17, KB = 0.50, KH = 0.98, HEAD_W = 1.28, NECK_S = FEET_Y - (FEET_Y - NECK_Y) * KB;
 const SY = y => y >= NECK_Y ? FEET_Y - (FEET_Y - y) * KB : NECK_S - (NECK_Y - y) * KH;                 // canvas size; feet sit on y=43, body centred on x=24
-const OUTLINE = "#0d0a10";
+const OUTLINE = "#3c2b50";
 
 // ramps: [light, base, shadow, deep]
 const RAMP = {
-  tunic:   ["#56607a", "#3c4356", "#2a2f3e", "#1a1d27"],
-  leather: ["#8e6646", "#664831", "#463122", "#2a1c14"],
-  boots:   ["#64483a", "#45322a", "#2e221c", "#1c1411"],
-  gloves:  ["#4a3a34", "#332824", "#241c19", "#16110f"],
-  white:   ["#d8d4cc", "#aca69c", "#7e786e", "#504c46"],
+  tunic:   ["#878f9e", "#434a5a", "#434a5a", "#434a5a"],
+  leather: ["#8a5420", "#665540", "#665540", "#665540"],
+  boots:   ["#665540", "#665540", "#665540", "#665540"],
+  gloves:  ["#665540", "#665540", "#665540", "#665540"],
+  white:   ["#dde0e6", "#bda887", "#878f9e", "#665540"],
 };
 const CHAR_OPTS = {
-  skin:   [["#e8c4a4", "#c89a7c", "#9c7058", "#6c4a3a"], ["#d0a07a", "#ac7c5a", "#845a40", "#5a3c2a"],
-           ["#a8724e", "#86583a", "#643f28", "#422819"], ["#7c5038", "#5e3a28", "#42281c", "#2a1912"]],
-  cloak:  [["#5e5868", "#3c3748", "#28242f", "#17141c"], ["#3c4866", "#2a334c", "#1d2336", "#121624"],
-           ["#46523e", "#323b2c", "#232a1f", "#161a13"], ["#683438", "#4a2428", "#33181c", "#210e11"],
-           ["#665e54", "#4a443c", "#34302a", "#221f1b"]],
-  accent: [["#cc4646", "#9a2a32", "#681a22", "#420f17"], ["#d49c3e", "#a47026", "#704c1a", "#483010"],
-           ["#3eaa9a", "#287a72", "#1a544e", "#0f3632"], ["#e4dccb", "#b8b0a0", "#86806e", "#585246"],
-           ["#9460c4", "#6c4094", "#4a2a66", "#2e1a42"]],
-  armor:  [["#ccd4e0", "#848ca2", "#535a6c", "#323744"], ["#c69860", "#926e3c", "#644a28", "#3e2e18"],
-           ["#6a6c76", "#484a54", "#32333b", "#1f2026"]],
-  eyes:   ["#ffc24a", "#8ee6ff", "#ff3a3a", "#c890ff"],
-  hair:   [["#6e4a32", "#4e3222", "#362218", "#22150e"], ["#3a3a46", "#26262f", "#18181f", "#0e0e13"],
-           ["#c8a460", "#9a7a40", "#6c542a", "#44341a"], ["#b0b0b8", "#84848e", "#5c5c66", "#3a3a42"],
-           ["#9a4a30", "#743422", "#502418", "#32160e"]],
+  skin:   [["#f6ead2", "#bda887", "#bda887", "#665540"], ["#bda887", "#bda887", "#8a5420", "#665540"],
+           ["#ff9a86", "#8a5420", "#8a5420", "#665540"], ["#8a5420", "#8a5420", "#665540", "#665540"]],
+  cloak:  [["#878f9e", "#434a5a", "#434a5a", "#3c2b50"], ["#32587a", "#32587a", "#3c2b50", "#3c2b50"],
+           ["#2b5745", "#3e4a26", "#3e4a26", "#3e4a26"], ["#6e3449", "#6e3449", "#6e3449", "#6e3449"],
+           ["#665540", "#665540", "#665540", "#434a5a"]],
+  accent: [["#c8324a", "#6e1428", "#6e1428", "#6e1428"], ["#e8a93c", "#e8a93c", "#8a5420", "#8a5420"],
+           ["#46d8c8", "#5aa47c", "#1d6e70", "#2b5745"], ["#f6ead2", "#bda887", "#bda887", "#665540"],
+           ["#826097", "#826097", "#826097", "#3c2b50"]],
+  armor:  [["#dde0e6", "#878f9e", "#878f9e", "#434a5a"], ["#ffd092", "#8a5420", "#8a5420", "#665540"],
+           ["#878f9e", "#434a5a", "#434a5a", "#434a5a"]],
+  eyes:   ["#e8a93c", "#b6fff2", "#c8324a", "#d2bbe0"],
+  hair:   [["#8a5420", "#665540", "#665540", "#665540"], ["#434a5a", "#434a5a", "#434a5a", "#434a5a"],
+           ["#ffd092", "#bda887", "#8a5420", "#665540"], ["#dde0e6", "#878f9e", "#878f9e", "#434a5a"],
+           ["#e06a28", "#7a2f12", "#7a2f12", "#7a2f12"]],
 };
 CHAR_OPTS.head = ["hood", "bare", "helm"];
 const CHAR_NAMES = { skin: ["Pale", "Tan", "Bronze", "Deep"], cloak: ["Charcoal", "Midnight", "Moss", "Oxblood", "Ash"],
@@ -45,7 +45,7 @@ function cycleLook(look, key, dir) {
   look[key] = typeof CHAR_OPTS[key][i] === "string" && key === "head" ? CHAR_OPTS[key][i] : i;
 }
 function lookName(key, look) { return CHAR_NAMES[key][lookIndex(key, look)]; }
-function charSwatch(key, i) { if (key === "head") return ["#6a6070", "#e8c4a4", "#ccd4e0"][i] || "#6a6070"; const v = CHAR_OPTS[key][i]; return typeof v === "string" ? v : v[1]; }
+function charSwatch(key, i) { if (key === "head") return ["#878f9e", "#f6ead2", "#dde0e6"][i] || "#878f9e"; const v = CHAR_OPTS[key][i]; return typeof v === "string" ? v : v[1]; }
 
 // ---------------------------------------------------------------- rig
 const HEXC = {};
@@ -127,13 +127,13 @@ class Rig {
 // ---------------------------------------------------------------- weapon
 // Glaive: butt (x0,y0) to tip (x1,y1), axis-aligned. Long single blade, gold collar, accent ribbon.
 function glaive(g, L, x0, y0, x1, y1) {
-  const steel = ["#eef2fa", "#aab4c6", "#687286"], gold = ["#e8c870", "#b88c3a", "#7a5a22"];
+  const steel = ["#dde0e6", "#dde0e6", "#878f9e"], gold = ["#ffd092", "#e8a93c", "#8a5420"];
   const px = [];
   const vert = x0 === x1, dir = vert ? Math.sign(y1 - y0) : Math.sign(x1 - x0);
   const len = Math.abs(vert ? y1 - y0 : x1 - x0);
   const at = (along, side) => vert ? [x1 + side, y1 - dir * along] : [x1 - dir * along, y1 + side];
   // shaft: dark ash wood with leather wraps
-  for (let a = 7; a <= len; a++) px.push([...at(a, 0), a % 6 === 0 ? "#3a281a" : a % 2 ? "#5e4430" : "#4e3826"]);
+  for (let a = 7; a <= len; a++) px.push([...at(a, 0), a % 6 === 0 ? "#665540" : a % 2 ? "#665540" : "#665540"]);
   for (let a = len - 1; a <= len; a++) px.push([...at(a, 0), L.armor[1]]);           // butt cap
   const B = [[0, 0, 0], [1, -1, 0], [1, 0, 1], [2, -1, 0], [2, 0, 1], [2, 1, 2], [3, -1, 0], [3, 0, 1], [3, 1, 2],
              [4, -1, 0], [4, 0, 1], [4, 1, 2], [4, -2, 2], [5, 0, 2], [5, -1, 1]];
@@ -145,7 +145,7 @@ function glaive(g, L, x0, y0, x1, y1) {
   g.pixels(vert ? [[...at(7, 1), rib[1]], [...at(8, 1), rib[1]], [...at(9, 2), rib[2]], [...at(10, 2), rib[2]]]
                 : [[...at(7, 1), rib[1]], [...at(8, 2), rib[1]], [...at(9, 2), rib[2]], [...at(10, 3), rib[2]]]);
 }
-function swoosh(g, pts) { for (const [x, y, k] of pts) g.dot(x, y, k ? "#c8d4f0" : "#f4f8ff"); }
+function swoosh(g, pts) { for (const [x, y, k] of pts) g.dot(x, y, k ? "#d6eef8" : "#d6eef8"); }
 
 // ---------------------------------------------------------------- body parts
 function legs(g, L, a, b, side) {
@@ -175,20 +175,20 @@ function pauldron(g, L, m) {   // m = +1 sits on the viewer's right, -1 on the l
 function headFront(g, L, P) {
   if (L.head === "hood") {
     g.poly(L.cloak, [[20.8, 13], [22, 11.2], [23.4, 9.8], [24.2, 8.4], [25.2, 9.9], [26.2, 11.2], [27.2, 13], [27.7, 16], [27.7, 18.6], [20.3, 18.6], [20.3, 16]]);
-    g.pixels([[22, 13, "#08060b"], [23, 13, "#08060b"], [24, 13, "#08060b"], [25, 13, "#08060b"],
-              ...[14, 15, 16].flatMap(y => [21, 22, 23, 24, 25, 26].map(x => [x, y, "#08060b"]))]);
+    g.pixels([[22, 13, "#3c2b50"], [23, 13, "#3c2b50"], [24, 13, "#3c2b50"], [25, 13, "#3c2b50"],
+              ...[14, 15, 16].flatMap(y => [21, 22, 23, 24, 25, 26].map(x => [x, y, "#3c2b50"]))]);
     const e = P.hurt ? L.eyesDim : L.eyes;
     g.dot(22, 15, e, !P.hurt); g.dot(25, 15, e, !P.hurt); if (!P.hurt) { g.dot(22, 14, L.eyesDim); g.dot(25, 14, L.eyesDim); }
   } else if (L.head === "helm") {
     g.poly(L.armor, [[20.4, 13], [21.4, 11], [24, 9.8], [26.6, 11], [27.6, 13], [27.6, 18.8], [20.4, 18.8]]);
     g.poly(L.crest, [[23, 6.5], [25, 6.5], [24.6, 10.4], [23.4, 10.4]]);
-    g.pixels([21, 22, 23, 24, 25, 26].map(x => [x, 15, "#08060b"]));
+    g.pixels([21, 22, 23, 24, 25, 26].map(x => [x, 15, "#3c2b50"]));
     g.dot(22, 15, L.eyes, true); g.dot(25, 15, L.eyes, true);
     g.dot(23, 17, L.armor[3]); g.dot(24, 17, L.armor[3]); g.dot(23, 18, L.armor[3]); g.dot(24, 18, L.armor[3]);
   } else {
     g.poly(L.skin, [[21, 12.5], [27, 12.5], [27.2, 16.5], [26, 18.6], [22, 18.6], [20.8, 16.5]]);
     g.poly(L.hair, [[20.3, 13], [21.3, 10.6], [24, 9.8], [26.7, 10.6], [27.7, 13], [27.7, 15.6], [26.6, 13.6], [21.4, 13.6], [20.3, 15.6]]);
-    g.dot(22, 15, "#1a1218"); g.dot(25, 15, "#1a1218"); g.dot(22, 14, L.hair[2]); g.dot(25, 14, L.hair[2]);
+    g.dot(22, 15, "#241a2e"); g.dot(25, 15, "#241a2e"); g.dot(22, 14, L.hair[2]); g.dot(25, 14, L.hair[2]);
     if (L.beard) g.poly(L.hair, [[21.5, 16.5], [26.5, 16.5], [26, 18.8], [24, 19.6], [22, 18.8]]);
     else g.dot(24, 17, L.skin[2]);
   }
@@ -208,18 +208,18 @@ function headBack(g, L) {
 function headSide(g, L, P) {
   if (L.head === "hood") {
     g.poly(L.cloak, [[20.2, 14], [20.6, 11.4], [19.8, 9.4], [22.6, 9.8], [24.6, 10.1], [26.4, 10.7], [27.9, 12.4], [28.4, 15.4], [28.2, 18.6], [22, 19.2], [19.6, 18.4], [19.4, 16.4]]);
-    g.pixels([...[13, 14, 15, 16].flatMap(y => [25, 26, 27].map(x => [x, y, "#08060b"])), [24, 14, "#08060b"], [24, 15, "#08060b"], [24, 16, "#08060b"]]);
+    g.pixels([...[13, 14, 15, 16].flatMap(y => [25, 26, 27].map(x => [x, y, "#3c2b50"])), [24, 14, "#3c2b50"], [24, 15, "#3c2b50"], [24, 16, "#3c2b50"]]);
     g.dot(26, 15, P.hurt ? L.eyesDim : L.eyes, !P.hurt); if (!P.hurt) g.dot(26, 14, L.eyesDim);
     g.dot(22, 13, L.cloak[2]); g.dot(21, 14, L.cloak[2]);
   } else if (L.head === "helm") {
     g.poly(L.armor, [[20.4, 13], [21.6, 11], [24, 9.8], [26.6, 10.6], [28, 12.6], [28.4, 16], [27.8, 18.8], [20.6, 18.8]]);
     g.poly(L.crest, [[22.4, 6.5], [24.4, 6.8], [24.6, 10.4], [22.4, 10.6]]);
-    g.pixels([25, 26, 27].map(x => [x, 15, "#08060b"])); g.dot(26, 15, L.eyes, true);
+    g.pixels([25, 26, 27].map(x => [x, 15, "#3c2b50"])); g.dot(26, 15, L.eyes, true);
     g.dot(27, 17, L.armor[3]); g.dot(26, 17, L.armor[3]);
   } else {
     g.poly(L.skin, [[22.5, 12], [27.4, 12.4], [28.2, 15.4], [27.6, 17.4], [26.4, 18.8], [23, 18.8], [22, 16]]);
     g.poly(L.hair, [[20.4, 13.2], [21.6, 10.8], [24, 9.8], [26.6, 10.4], [28, 12.4], [27.2, 13.4], [24.6, 13.4], [24, 16.4], [22.4, 18], [20.4, 17]]);
-    g.dot(26, 15, "#1a1218"); g.dot(26, 14, L.hair[2]);
+    g.dot(26, 15, "#241a2e"); g.dot(26, 14, L.hair[2]);
     if (L.beard) g.poly(L.hair, [[24, 16.6], [27.8, 16.6], [27, 19], [24, 19.4]]);
   }
 }
@@ -231,7 +231,7 @@ function torsoFront(g, L) {
   g.poly(L.armor, [[20.8, 20.4], [27.2, 20.4], [26.8, 24.4], [24, 25.6], [21.2, 24.4]]);
   g.cap(RAMP.leather, 21, 21.5, 27, 28, 0.62);
   g.poly(RAMP.gloves, [[20, 28.6], [28, 28.6], [28, 30.6], [20, 30.6]]);
-  g.dot(23, 29, "#e0c068"); g.dot(24, 29, "#b88c3a"); g.dot(23, 30, "#9a7430"); g.dot(24, 30, "#6e5020");
+  g.dot(23, 29, "#ffd092"); g.dot(24, 29, "#e8a93c"); g.dot(23, 30, "#e8a93c"); g.dot(24, 30, "#8a5420");
   g.poly(RAMP.leather, [[19.8, 30.6], [23.4, 30.6], [23.4, 33.8], [20.4, 33.2]]);
   g.poly(RAMP.leather, [[24.6, 30.6], [28.2, 30.6], [27.6, 33.2], [24.6, 33.8]]);
 }
@@ -308,7 +308,7 @@ function figSide(g, L, P) {
   g.poly(RAMP.leather, [[21.6, 22], [26.8, 22], [26.6, 29.4], [21.8, 29.4]]);
   g.poly(L.armor, [[23.6, 20.4], [27, 20.8], [27.4, 24.6], [25, 25.8], [23.4, 24]]);
   g.poly(RAMP.gloves, [[21.4, 28.6], [26.8, 28.6], [26.8, 30.6], [21.4, 30.6]]);
-  g.dot(26, 29, "#e0c068"); g.dot(26, 30, "#9a7430");
+  g.dot(26, 29, "#ffd092"); g.dot(26, 30, "#e8a93c");
   g.ox = 0; g.oy = 0;
   legs(g, L, P.lb, null, true);
   g.ox = D; g.oy = U + LIFT;
@@ -463,8 +463,8 @@ const NPC_LOOKS = {
   quarter: { head: "bare", skin: 2, hair: 1, beard: true, cloak: 4, armor: 1, noAccent: true, pauldron: false, weapon: null },
   scout: { head: "bare", skin: 0, hair: 4, cloak: 2, armorRamp: RAMP.leather, accent: 1, drape: false, weapon: null },
   rookie: { head: "bare", skin: 3, hair: 1, cloak: 2, armor: 0, noAccent: true, drape: false, pauldron: false, weapon: null },
-  grunt: { head: "helm", armor: 2, cloak: 3, noAccent: true, drape: false, eyesHex: "#ff3a3a", crest: CHAR_OPTS.accent[0] },
-  officer: { head: "helm", armor: 1, cloak: 3, accent: 0, eyesHex: "#ff3a3a", crest: CHAR_OPTS.accent[1] },
+  grunt: { head: "helm", armor: 2, cloak: 3, noAccent: true, drape: false, eyesHex: "#c8324a", crest: CHAR_OPTS.accent[0] },
+  officer: { head: "helm", armor: 1, cloak: 3, accent: 0, eyesHex: "#c8324a", crest: CHAR_OPTS.accent[1] },
   general: { head: "bare", skin: 0, hair: 3, cloakRamp: CHAR_OPTS.accent[0], armor: 1, noAccent: true, pants: RAMP.gloves },
 };
 const DEFAULT_LOOK = { skin: 0, hair: 0, head: "hood", cloak: 0, accent: 0, armor: 0, eyes: 0 };

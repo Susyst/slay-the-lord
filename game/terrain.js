@@ -32,48 +32,48 @@ function grad(stops, t) {
 }
 const S = arr => arr.map(hx);
 const C = {
-  ink: hx("#1a1430"),
-  grass: S(["#2c6a3c", "#3c8a44", "#52a64c", "#70c05a", "#94d66c"]),
-  grassDry: S(["#4a8a3e", "#64a448", "#82bc56", "#a4d066"]),
-  tall: S(["#1c5a3a", "#287a44", "#3a9a4c", "#56b85a", "#7cd06e"]),
-  tallTip: hx("#c8f088"),
-  path: S(["#8a6448", "#a8805a", "#c49c6c", "#dcb886", "#eed4a4"]),
-  stone: S(["#62628a", "#7c7ca8", "#9a9ac4", "#b8b8dc", "#d4d4f0"]),
-  mortar: hx("#46466a"), moss: S(["#3c7a4a", "#52964e", "#6cb058"]),
-  ash: S(["#3a2c2c", "#4e3a34", "#644a3e", "#7a5c48", "#927054"]),
-  ember: [hx("#c8401c"), hx("#f0782c"), hx("#ffc858")],
-  water: S(["#1c4a8c", "#2462ae", "#327ec8", "#52a0de", "#86c6f0"]), ripple: hx("#e0f4ff"), mud: S(["#6a5a48", "#7e6a52"]),
-  wall: S(["#4a4a6e", "#5e5e86", "#76769e", "#8e8eb8"]), wallHi: hx("#bcbcdc"),
-  floor: hx("#14402e"),
-  pine: S(["#0e4a4c", "#146262", "#1c7c74", "#289888"]), pineHi: hx("#62bcb4"), pineTip: hx("#c4ecec"),
-  bloom: S(["#5a2a8c", "#7a3cb2", "#9a5ad2", "#bc80ea", "#dcb2fa"]),
-  bark: S(["#3a2420", "#5a3828", "#7a5034", "#9c6a44"]),
-  wood: S(["#4a2c1c", "#6a4026", "#8a5a34", "#ac7644", "#ca945a"]), iron: S(["#3a3e5a", "#5a6082", "#8088aa", "#b4bcd8"]),
-  burlap: S(["#8a7450", "#a88c60", "#c4a874", "#e0c894"]),
-  flower: [hx("#f05a7a"), hx("#ffffff"), hx("#ffd84a"), hx("#7ad0ff")],
+  ink: hx("#241a2e"),
+  grass: S(["#3a5a28", "#7aa84c", "#7aa84c", "#7aa84c", "#7aa84c"]),
+  grassDry: S(["#7aa84c", "#7aa84c", "#7aa84c", "#d6e8a0"]),
+  tall: S(["#2b5745", "#3a5a28", "#7aa84c", "#7aa84c", "#7aa84c"]),
+  tallTip: hx("#d6e8a0"),
+  path: S(["#665540", "#bda887", "#bda887", "#ffd092", "#ffeeb0"]),
+  stone: S(["#32587a", "#826097", "#d2bbe0", "#d2bbe0", "#dde0e6"]),
+  mortar: hx("#3c2b50"), moss: S(["#3a5a28", "#7aa84c", "#7aa84c"]),
+  ash: S(["#241a2e", "#241a2e", "#665540", "#665540", "#665540"]),
+  ember: [hx("#e06a28"), hx("#e06a28"), hx("#e8a93c")],
+  water: S(["#3c2b50", "#32587a", "#32587a", "#6fadcb", "#6fadcb"]), ripple: hx("#d6eef8"), mud: S(["#665540", "#665540"]),
+  wall: S(["#3c2b50", "#32587a", "#826097", "#878f9e"]), wallHi: hx("#d2bbe0"),
+  floor: hx("#2b5745"),
+  pine: S(["#434a5a", "#2b5745", "#1d6e70", "#5aa47c"]), pineHi: hx("#46d8c8"), pineTip: hx("#d6eef8"),
+  bloom: S(["#3c2b50", "#826097", "#826097", "#826097", "#d2bbe0"]),
+  bark: S(["#241a2e", "#665540", "#665540", "#8a5420"]),
+  wood: S(["#241a2e", "#665540", "#8a5420", "#8a5420", "#ffd092"]), iron: S(["#241a2e", "#32587a", "#878f9e", "#d2bbe0"]),
+  burlap: S(["#665540", "#bda887", "#ffd092", "#ffeeb0"]),
+  flower: [hx("#c8324a"), hx("#dde0e6"), hx("#e8a93c"), hx("#b6fff2")],
   warm: [255, 190, 90],
   // the Hollow Wood: deep teal greens, violet earth
-  grassH: S(["#163e34", "#1e503e", "#28644a", "#347a56", "#469264"]), grassDryH: S(["#245444", "#306652", "#3e7a5e", "#4c8e6a"]),
-  tallH: S(["#0e3028", "#164236", "#1e5442", "#28684e", "#36805c"]), pineH: S(["#0a2436", "#10364a", "#18485c", "#205c6e"]), pineHiH: hx("#3e8ca0"), pineTipH: hx("#9cd4e4"),
-  pathH: S(["#3e3240", "#544658", "#6c5c70", "#86768a", "#a092a4"]),
+  grassH: S(["#241a2e", "#2b5745", "#2b5745", "#2b5745", "#5aa47c"]), grassDryH: S(["#2b5745", "#2b5745", "#2b5745", "#5aa47c"]),
+  tallH: S(["#241a2e", "#2b5745", "#2b5745", "#2b5745", "#5aa47c"]), pineH: S(["#241a2e", "#241a2e", "#434a5a", "#434a5a"]), pineHiH: hx("#6fadcb"), pineTipH: hx("#d6eef8"),
+  pathH: S(["#241a2e", "#434a5a", "#434a5a", "#878f9e", "#878f9e"]),
   // the High Shrines: midnight blue, frost-pale stone
-  grassS: S(["#1e3444", "#284656", "#345a68", "#427080", "#548896"]), grassDryS: S(["#2c4a56", "#3a5e6a", "#4a7480", "#5c8a94"]),
-  tallS: S(["#162a3a", "#1e3a4c", "#284c5e", "#345e70", "#427284"]), pineS: S(["#081a30", "#0e2844", "#143858", "#1c486c"]), pineHiS: hx("#4476a4"), pineTipS: hx("#b4cef0"),
-  pathS: S(["#343450", "#484868", "#5e5e82", "#78789e", "#9494ba"]),
-  rock: S(["#141428", "#22223c", "#323250", "#464668", "#5e5e82"]), rockHi: hx("#9898bc"),
-  waterH: S(["#0c2634", "#123848", "#1a4c5c", "#266674", "#428a92"]), rippleH: hx("#8cd0d8"),
-  waterS: S(["#08142a", "#0e243e", "#163654", "#204a6c", "#34668c"]), rippleS: hx("#a8c8f0"),
-  wallC: S(["#1c1826", "#2a2436", "#3a3348", "#4c445c"]), wallHiC: hx("#6a6080"), mortarC: hx("#120e1a"), stoneC: S(["#2e2a3c", "#403a50", "#564e68", "#6e6682", "#8a8098"]), mossC: S(["#3a3a2a", "#4a4a34", "#5c5a3e"]),
-  ruin: S(["#324038", "#44564c", "#586c60", "#708878", "#8ea496"]),
-  rune: [hx("#1ec8ba"), hx("#6af0e4"), hx("#c8fff8")],
-  shroom: [hx("#5ae890"), hx("#b0ffd0"), hx("#9a58d8"), hx("#d8a0f8")],
-  throne: S(["#2a1a08", "#6a4410", "#b07c1c", "#e8b640", "#fff0a0"]), velvet: S(["#3a0a14", "#6a1424", "#9a2234"]),
+  grassS: S(["#241a2e", "#434a5a", "#434a5a", "#1d6e70", "#878f9e"]), grassDryS: S(["#434a5a", "#434a5a", "#1d6e70", "#878f9e"]),
+  tallS: S(["#241a2e", "#241a2e", "#434a5a", "#434a5a", "#1d6e70"]), pineS: S(["#241a2e", "#241a2e", "#241a2e", "#434a5a"]), pineHiS: hx("#32587a"), pineTipS: hx("#d6eef8"),
+  pathS: S(["#241a2e", "#434a5a", "#32587a", "#878f9e", "#d2bbe0"]),
+  rock: S(["#241a2e", "#241a2e", "#241a2e", "#3c2b50", "#32587a"]), rockHi: hx("#d2bbe0"),
+  waterH: S(["#241a2e", "#241a2e", "#434a5a", "#1d6e70", "#1d6e70"]), rippleH: hx("#b6fff2"),
+  waterS: S(["#241a2e", "#241a2e", "#241a2e", "#434a5a", "#32587a"]), rippleS: hx("#d6eef8"),
+  wallC: S(["#241a2e", "#241a2e", "#241a2e", "#434a5a"]), wallHiC: hx("#434a5a"), mortarC: hx("#241a2e"), stoneC: S(["#241a2e", "#241a2e", "#434a5a", "#434a5a", "#878f9e"]), mossC: S(["#241a2e", "#3e4a26", "#665540"]),
+  ruin: S(["#241a2e", "#2b5745", "#2b5745", "#878f9e", "#bda887"]),
+  rune: [hx("#46d8c8"), hx("#b6fff2"), hx("#d6eef8")],
+  shroom: [hx("#7aa84c"), hx("#b6fff2"), hx("#826097"), hx("#d2bbe0")],
+  throne: S(["#241a2e", "#8a5420", "#e8a93c", "#e8a93c", "#ffeeb0"]), velvet: S(["#241a2e", "#241a2e", "#6e1428"]),
 };
 // The palette every pixel is snapped to: every ramp colour above plus a few warm lights.
 const PALETTE = (() => {
   const out = [], add = c => { if (!out.some(q => q[0] === c[0] && q[1] === c[1] && q[2] === c[2])) out.push(c); };
   for (const v of Object.values(C)) { if (typeof v[0] === "number") add(v); else v.forEach(add); }
-  ["#fff4c8", "#fcd888", "#e8903a", "#f0c060", "#e8e4f4", "#0e0a1c", "#c8c0d8", "#5a78a8"].forEach(h => add(hx(h)));
+  ["#fff4dc", "#ffeeb0", "#e8a93c", "#e8a93c", "#dde0e6", "#241a2e", "#dde0e6", "#32587a"].forEach(h => add(hx(h)));
   return out;
 })();
 const BAYER4 = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5].map(v => (v + 0.5) / 16 - 0.5);
@@ -230,13 +230,13 @@ function paintSoulStation(P, X, Y, s) {
     if (Math.abs(x - 7.5) > hw - 1 || y === 14 || y === 4 || y === 12 || y === 6) { px(x, y, C.ink); continue; }
     px(x, y, grad(C.stone, 0.46 + (7.5 - x) * 0.035 + (y > 12 ? -0.12 : y < 6 ? 0.12 : 0) + (h2(X + x, Y + y, s) - 0.5) * 0.14));
   }
-  for (const [x, y] of [[6, 9], [9, 9], [7, 10], [8, 10], [7, 8], [8, 8], [5, 10], [10, 10]]) px(x, y, hx("#6af0e4"));     // the carved rune, lit
+  for (const [x, y] of [[6, 9], [9, 9], [7, 10], [8, 10], [7, 8], [8, 8], [5, 10], [10, 10]]) px(x, y, hx("#b6fff2"));     // the carved rune, lit
   for (let y = -7; y < 4; y++) for (let x = 3; x < 13; x++) {                                           // the crystal, floating
     const d = Math.abs(x - 7.5) / 4 + Math.abs(y + 1.5) / 5.5; if (d > 1) continue;
-    px(x, y, d > 0.84 ? C.ink : d > 0.55 ? hx("#1ec8ba") : d > 0.28 ? hx("#6af0e4") : hx("#fffdf0"));
+    px(x, y, d > 0.84 ? C.ink : d > 0.55 ? hx("#46d8c8") : d > 0.28 ? hx("#b6fff2") : hx("#fff4dc"));
   }
-  px(5, -3, hx("#fffdf0")); px(5, -2, hx("#fffdf0"));                                                   // a facet catching light
-  for (const [x, y] of [[1, -1], [14, 1], [2, 5], [13, -4], [0, 7], [15, 6]]) px(x, y, hx("#6af0e4"));    // motes
+  px(5, -3, hx("#fff4dc")); px(5, -2, hx("#fff4dc"));                                                   // a facet catching light
+  for (const [x, y] of [[1, -1], [14, 1], [2, 5], [13, -4], [0, 7], [15, 6]]) px(x, y, hx("#b6fff2"));    // motes
 }
 function paintTileDetail(P, c, tx, ty, s, map) {
   const X = tx * 16, Y = ty * 16, px = (lx, ly, col) => P.set(X + lx, Y + ly, col);
@@ -282,8 +282,8 @@ function paintTileDetail(P, c, tx, ty, s, map) {
       if (y >= top ? (x === 2 || x === 13) : Math.hypot(dx, y - top) > 4.6) { px(x, y, C.ink); continue; }
       const dd = Math.hypot(dx, y - 1), ray = Math.abs(((Math.atan2(y - 1, dx) + Math.PI) * 4 / Math.PI) % 1 - 0.5) < 0.1;
       const lead = (x % 4 === 1 && y % 5 !== 2) || y % 5 === 0;
-      let col = dd < 2.2 ? hx("#fff0a0") : dd < 4.4 || ray ? grad(C.throne, 0.72 - dd * 0.025) : dd < 8 ? hx("#7a3cb2") : hx("#3a1a6a");
-      if (lead) col = hx("#1a1424");
+      let col = dd < 2.2 ? hx("#ffeeb0") : dd < 4.4 || ray ? grad(C.throne, 0.72 - dd * 0.025) : dd < 8 ? hx("#826097") : hx("#241a2e");
+      if (lead) col = hx("#241a2e");
       px(x, y, col);
     }
     for (let x = 1; x < 15; x++) { px(x, 15, C.ink); px(x, 14, grad(C.stone, 0.5)); }
@@ -292,7 +292,7 @@ function paintTileDetail(P, c, tx, ty, s, map) {
     for (let x = 3; x < 13; x++) { px(x, 9, C.ink); px(x, 8, grad(C.stone, 0.6)); }
     for (let y = 1; y < 8; y++) for (let x = 4; x < 12; x++) {
       const win = y >= 3 && y <= 6 && x >= 6 && x <= 9;
-      px(x, y, x === 4 || x === 11 || y === 1 ? C.ink : win ? (y === 6 ? hx("#e8903a") : hx("#fff4c8")) : grad(C.stone, 0.4 + (x - 4) * 0.03));
+      px(x, y, x === 4 || x === 11 || y === 1 ? C.ink : win ? (y === 6 ? hx("#e8a93c") : hx("#fff4dc")) : grad(C.stone, 0.4 + (x - 4) * 0.03));
     }
     for (let x = 2; x < 14; x++) { px(x, 0, C.ink); px(x, -1, grad(C.stone, 0.75)); } for (let x = 4; x < 12; x++) px(x, -2, C.ink); px(7, -3, C.ink); px(8, -3, C.ink);
   } else if (c === "g") {    // glowing fungi in the moss
@@ -615,9 +615,9 @@ function makeTall(col) {
   return frames;
 }
 const TALL_SETS = {
-  day: makeTall({ tipA: "#8ed86c", tipB: "#c8f088", b3: "#56b85a", b2: "#3a9a4c", b1: "#287a44", mid: "#1f6a3c", shadow: "#17502f" }),
-  hollow: makeTall({ tipA: "#5cb880", tipB: "#9ce0b0", b3: "#36805c", b2: "#28684e", b1: "#1e5442", mid: "#164236", shadow: "#0e3028" }),
-  shrine: makeTall({ tipA: "#6aa0b0", tipB: "#a8d0dc", b3: "#427284", b2: "#345e70", b1: "#284c5e", mid: "#1e3a4c", shadow: "#162a3a" }),
+  day: makeTall({ tipA: "#7aa84c", tipB: "#d6e8a0", b3: "#7aa84c", b2: "#7aa84c", b1: "#3a5a28", mid: "#3a5a28", shadow: "#2b5745" }),
+  hollow: makeTall({ tipA: "#5aa47c", tipB: "#c0ecd0", b3: "#5aa47c", b2: "#2b5745", b1: "#2b5745", mid: "#2b5745", shadow: "#241a2e" }),
+  shrine: makeTall({ tipA: "#6fadcb", tipB: "#d6eef8", b3: "#1d6e70", b2: "#434a5a", b1: "#434a5a", mid: "#241a2e", shadow: "#241a2e" }),
 };
 const TALL_FG = TALL_SETS.day;
 const tallFor = map => TALL_SETS[(map && map.pal) || "day"] || TALL_SETS.day;
