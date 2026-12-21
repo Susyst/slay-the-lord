@@ -186,46 +186,6 @@ async function buttonsScreen() {
   });
 }
 
-// ---------------------------------------------------------------- the appointment
-// The hour AARNAVMON keeps. Left and right move the figure under the cursor; it is the console's own
-// clock that is being watched, so the time shown is the time on the machine in your hands.
-async function appointmentScreen() {
-  let cur = 0;
-  const rows = () => [
-    ["HOUR", String(Aarnav.hh).padStart(2, "0")],
-    ["MINUTE", String(Aarnav.mm).padStart(2, "0")],
-    ["WATCH FOR IT", Aarnav.on ? "ON" : "OFF"],
-    ["BACK", ""],
-  ];
-  const draw = (c, t) => {
-    frameBox(c, 10, 20, 220, 74);
-    rows().forEach(([label, val], i) => {
-      const y = 28 + i * 16;
-      drawText(c, label, 26, y, label === "BACK" ? "#e05050" : INK);
-      if (val) drawText(c, val, 222 - textWidth(val), y, i === cur ? "#7ad66a" : "#a8b8e0");
-      if (i === cur) cursor(c, 17, y);
-    });
-    const now = new Date();
-    const clock = String(now.getHours()).padStart(2, "0") + ":" + String(now.getMinutes()).padStart(2, "0");
-    drawText(c, "APPOINTMENT  " + Aarnav.label(), 10, 100, "#8ee6ff", null);
-    const late = "ARRIVES  " + Aarnav.arrivalLabel() + "   (" + Aarnav.LATE + " MIN LATE)";
-    drawText(c, late, 10, 111, "#e8c870", null);
-    drawText(c, "CLOCK NOW  " + clock + (Math.floor(t / 600) % 2 ? " " : ":"), 10, 122, "#a8b8e0", null);
-    wrapText("It has never once been on time. Set the hour; wait the thirteen.", 222)
-      .slice(0, 2).forEach((l, i) => drawText(c, l, 10, 136 + i * 11, "#8a8090", null));
-  };
-  await panelScreen("THE APPOINTMENT", draw, async k => {
-    cur = listMove(cur, k, 4);
-    const left = k.has("left"), right = k.has("right"), a = k.has("a");
-    if (!left && !right && !a) return;
-    const d = left ? -1 : 1;
-    if (cur === 0 && (left || right)) { Aarnav.hh = (Aarnav.hh + d + 24) % 24; Sound.fx("blip"); Aarnav.save(); }
-    else if (cur === 1 && (left || right)) { Aarnav.mm = (Aarnav.mm + d + 60) % 60; Sound.fx("blip"); Aarnav.save(); }
-    else if (cur === 2) { Aarnav.on = !Aarnav.on; Sound.fx("blip"); Aarnav.save(); }
-    else if (cur === 3 && a) return "close";
-  });
-}
-
 // ---------------------------------------------------------------- options
 async function optionsScreen() {
   let cur = 0;
@@ -234,31 +194,29 @@ async function optionsScreen() {
     ["AUTO-RUN", Game.opts.autorun ? "ON  (hold B to walk)" : "OFF (hold B to run)"],
     ["SOUND", Game.muted ? "OFF" : "ON"],
     ["BUTTONS", Input.padName ? "PAD CONNECTED" : "PRESS A"],
-    ["THE APPOINTMENT", Aarnav.on ? Aarnav.label() + " +" + Aarnav.LATE : "OFF"],
     ["FULLSCREEN", "PRESS A  (or F11)"],
     ["BACK", ""],
   ];
   const draw = (c) => {
-    frameBox(c, 10, 20, 220, 124);
+    frameBox(c, 10, 20, 220, 108);
     rows().forEach(([label, val], i) => {
       const y = 28 + i * 16;
       drawText(c, label, 26, y, i === rows().length - 1 ? "#e05050" : INK);
       if (val) drawText(c, val, 222 - textWidth(val), y, "#a8b8e0");
       if (i === cur) cursor(c, 17, y);
     });
-    drawText(c, "These stay with you, not with the save.", 10, 150, "#8a8090", null);
+    drawText(c, "These stay with you, not with the save.", 10, 136, "#8a8090", null);
   };
   await panelScreen("OPTIONS", draw, async k => {
-    cur = listMove(cur, k, 7);
+    cur = listMove(cur, k, 6);
     const left = k.has("left"), right = k.has("right"), a = k.has("a");
     if (!left && !right && !a) return;
     if (cur === 0) { Game.opts.text = (Game.opts.text + (left ? 2 : 1)) % 3; Sound.fx("blip"); Game.saveOpts(); }
     else if (cur === 1) { Game.opts.autorun = !Game.opts.autorun; Sound.fx("blip"); Game.saveOpts(); }
     else if (cur === 2) { Game.toggleSound(); Sound.fx("blip"); }
     else if (cur === 3 && a) { Sound.fx("select"); await buttonsScreen(); }
-    else if (cur === 4 && a) { Sound.fx("select"); await appointmentScreen(); }
-    else if (cur === 5 && a) { toggleFullscreen(); }
-    else if (cur === 6 && a) return "close";
+    else if (cur === 4 && a) { toggleFullscreen(); }
+    else if (cur === 5 && a) return "close";
   });
 }
 

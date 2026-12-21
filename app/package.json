@@ -1,6 +1,6 @@
 {
   "name": "slay-the-lord",
-  "version": "1.13.0",
+  "version": "1.14.0",
   "scripts": {
     "tauri": "tauri"
   },

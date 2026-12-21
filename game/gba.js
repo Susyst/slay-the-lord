@@ -52,37 +52,37 @@ const PG = {
   sand: pat(`
 2222222222222222
 2222222222222222
-2222332222222222
+2222212222222222
 2222222222222222
-2222222222212222
-2222222222222222
-2222222222222222
-2122222222222222
-2222222222222222
-2222222222233222
+2222222222223322
 2222222222222222
 2222222222222222
-2222221222222222
+2222222122222222
 2222222222222222
-3322222222222222
+2332222222222222
+2222222222222222
+2222222222222222
+2222222222221222
+2222222222222222
+2222223322222222
 2222222222222222`),
   dirt: pat(`
 2222222222222222
-2233222222122222
-2211222223322222
-2222222221122222
+2223322222222222
+2221122222222222
+2222222222332222
+2222222222112222
+2222222222222222
+2222222222222222
+2222222332222222
+2222222112222222
 2222222222222222
 2222222222222332
-2222233222222112
-2222211222222222
+2332222222222112
+2112222222222222
 2222222222222222
-2332222222222222
-2112222223322222
-2222222221122222
-2222222222222222
-2222332222222222
-2222112222222332
-2222222222222112`),
+2222222233222222
+2222222211222222`),
   water: [pat(`
 3333333333333333
 3344433333333333
@@ -181,29 +181,37 @@ function stampTree(P, t, cx, yb, G) {
 }
 
 // ---------------------------------------------------------------- tall grass: the same clump, tile after tile
-const TALL_PIX = pat(`
-................
-...4.......4....
-.4.34..4.4.34..4
-.34333.3.34333.3
-.13323331332333.
-..123321.123321.
-...1221...1221..
-.....00.....00..
-................
-.......4.......4
-4..4.4.34..4.4.3
-34.3.34333.3.343
-3331332333133323
-321.123321.12332
-21...1221...1221
-0......00......0`);
-function gbaTall(ramp) {
-  const f = k => mk(16, 16, x => { for (let j = 0; j < 16; j++) for (let i = 0; i < 16; i++) { const ch = TALL_PIX[j][(i + (k && "34".includes(TALL_PIX[j][(i + 15) & 15]) && (j & 7) < 4 ? 15 : 0)) & 15]; if (ch !== ".") { const c = ramp[+ch]; x.fillStyle = `rgb(${c[0]},${c[1]},${c[2]})`; x.fillRect(i, j, 1, 1); } } });
+const CLUMP = pat(`
+....3......
+.2..32..2..
+.32.22.32..
+2.32221221.
+322232221.2
+.233232221.
+..1232211..
+...10011...`);
+// clump centres inside a tile, rows staggered; x may run past the tile so neighbours interlock
+const CLUMPS = [[12, 4], [4, 7], [8, 12], [0, 15], [16, 15]];
+const clumpAt = (set, cx, yb, sway) => CLUMP.forEach((r, j) => [...r].forEach((ch, i) => { if (ch !== ".") set(cx - 5 + i + (sway && j < 4 ? 1 : 0), yb - 7 + j, +ch); }));
+const mixc = (a, b, t) => a.map((v, i) => v + (b[i] - v) * t);
+// blades take their colour from the lawn they grow out of, only deeper, so a field reads as the same plant
+const tallRamp = G => [G.tall[1], mixc(G.tall[2], G.grass[0], 0.05), mixc(G.tall[3], G.grass[0], 0.45), mixc(G.tall[4], G.grass[3], 0.45)];
+function gbaTall(G) {
+  const ramp = tallRamp(G), f = k => mk(16, 16, x => { for (const [cx, yb] of CLUMPS) clumpAt((i, j, ch) => { if (i < 0 || i > 15) return; j &= 15; x.fillStyle = `rgb(${ramp[ch].map(Math.round)})`; x.fillRect(i, j, 1, 1); }, cx, yb, k); });
   const set = [f(0), f(1)], fr = [set, set, set, set];
   fr.data = fr.map(v => v[0].getContext("2d").getImageData(0, 0, 16, 16).data); return fr;
 }
-for (const k of ["day", "hollow", "shrine"]) TALL_SETS[k] = gbaTall(GP[k].tall);
+// the lawn: two greens a hair apart in soft drifts, with small tufts pressed into it (32px repeat)
+const LAWN = (() => {
+  const n = 32, a = new Uint8Array(n * n).fill(2), T = Math.PI * 2 / n, put = (x, y, v) => { a[((y + n) % n) * n + (x + n) % n] = v; };
+  for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) { const v = Math.sin((x + y) * T * 2) + Math.sin((x - 2 * y) * T + 1) + Math.sin((3 * x + y) * T + 4) * 0.8 + Math.sin((2 * x - 3 * y) * T + 2) * 0.7; if (v > 0.55) put(x, y, 4); }
+  for (const [x, y, k] of [[3, 3, 0], [11, 6, 1], [20, 2, 0], [27, 8, 1], [6, 12, 1], [16, 13, 0], [24, 16, 0], [1, 20, 1], [10, 20, 0], [18, 23, 1], [28, 25, 0], [5, 27, 0], [13, 29, 1], [22, 30, 0]]) {
+    put(x - 1, y - 1, 1); put(x, y, 1); put(x + 1, y - 1, 1); put(x + 2, y - 2, 1); if (k) { put(x - 2, y - 2, 1); put(x, y - 1, 3); } else { put(x + 1, y - 2, 3); put(x, y - 1, 3); }
+  }
+  return a;
+})();
+const lawn = (g, x, y) => { const v = LAWN[(y & 31) * 32 + (x & 31)]; return v === 4 ? (g.soft || (g.soft = mixc(g[2], g[1], 0.42))) : v === 1 ? (g.dent || (g.dent = mixc(g[2], g[0], 0.55))) : v === 3 ? (g.tip || (g.tip = mixc(g[2], g[3], 0.7))) : g[2]; };
+for (const k of ["day", "hollow", "shrine"]) TALL_SETS[k] = gbaTall(GP[k]);
 
 // ---------------------------------------------------------------- objects on the ground
 const OUT = hx("#383040"), WD = S(["#583020", "#885030", "#b07040", "#d09858", "#f0c888"]), IR = S(["#404860", "#707890", "#a0a8b8", "#d8e0e8"]);
@@ -246,6 +254,22 @@ function gbaTile(P, c, tx, ty, s, map, G) {
   } else if (c === "w") {
     box(6, 1, 4, 14, OUT); box(7, 2, 2, 12, WD[2]); box(7, 2, 1, 12, WD[4]);
     for (let x = 0; x < 16; x++) for (const b of [6, 11]) { p(x, b, IR[1]); if (x % 4 === 2) { p(x, b - 1, IR[3]); p(x, b + 1, IR[0]); p(x + 1, b - 1, IR[1]); } }
+  } else if (c === "r") {
+    box(3, -11, 10, 26, OUT); box(4, -12, 8, 1, OUT); box(4, -11, 8, 25, G.wall[3]); box(4, -11, 2, 25, G.wall[4]); box(10, -10, 2, 24, G.wall[1]); box(4, 11, 8, 3, G.wall[2]); box(5, 12, 3, 2, G.tall[3]); box(8, 13, 2, 1, G.tall[2]);
+    const lit = hx("#40e8d8"), hot = hx("#d8fff8"); for (const [x, y, a, b] of [[7, -8, 2, 6], [5, -6, 6, 1], [6, 0, 4, 1], [6, 1, 1, 4], [9, 1, 1, 4], [7, 5, 2, 4], [6, 8, 4, 1]]) box(x, y, a, b, lit); p(7, -8, hot); p(6, 0, hot); p(7, 5, hot);
+  } else if (c === "s") {
+    box(3, 11, 10, 5, OUT); box(4, 12, 8, 2, G.wall[4]); box(4, 14, 8, 1, G.wall[2]); box(6, 4, 4, 8, OUT); box(7, 4, 1, 8, G.wall[4]); box(8, 4, 1, 8, G.wall[2]);
+    box(3, -4, 10, 8, OUT); box(4, -3, 8, 6, G.wall[3]); box(5, -3, 6, 5, hx("#f8c048")); box(6, -2, 3, 3, hx("#fff8c0")); box(1, -6, 14, 3, OUT); box(2, -6, 12, 1, G.wall[4]); box(2, -5, 12, 1, G.wall[2]); box(4, -9, 8, 3, OUT); box(5, -8, 6, 2, G.wall[3]); box(5, -8, 6, 1, G.wall[4]); box(7, -11, 2, 3, OUT);
+  } else if (c === "g") {
+    for (const [x, y] of [[2, 5], [9, 2], [8, 10]]) { box(x + 2, y + 3, 2, 3, hx("#e8f0f8")); p(x + 3, y + 5, OUT); box(x + 1, y - 1, 4, 1, OUT); box(x, y, 6, 3, OUT); box(x + 1, y, 4, 2, hx("#48d8d0")); box(x + 1, y, 2, 1, hx("#d0fff8")); }
+  } else if (c === "I") {
+    box(1, 11, 14, 5, OUT); box(2, 12, 12, 1, G.wall[4]); box(2, 13, 12, 2, G.wall[2]); box(3, -15, 10, 27, OUT); for (let x = 0; x < 8; x++) box(4 + x, -14, 1, 26, G.wall[[4, 3, 4, 3, 2, 3, 2, 1][x]]); box(1, -18, 14, 5, OUT); box(2, -17, 12, 1, hx("#f8e080")); box(2, -16, 12, 2, hx("#d8a038")); box(4, 9, 8, 2, hx("#d8a038")); box(4, 9, 8, 1, hx("#f8e080"));
+  } else if (c === "A") {
+    const a = S(["#2c2440", "#484060", "#645c80", "#80789c", "#a8a0c0"]); box(1, 8, 14, 8, OUT); box(2, 9, 12, 2, a[4]); box(2, 11, 12, 4, a[2]); box(5, 12, 6, 2, hx("#d8a038"));
+    box(4, -7, 8, 16, OUT); box(5, -6, 6, 14, a[3]); box(5, -6, 2, 14, a[4]); box(10, -5, 1, 13, a[1]); box(2, -6, 3, 9, OUT); box(3, -5, 1, 7, a[4]); box(11, -6, 3, 9, OUT); box(12, -5, 1, 7, a[2]);
+    box(4, -15, 8, 9, OUT); box(5, -14, 6, 7, a[3]); box(5, -14, 2, 7, a[4]); box(6, -11, 5, 2, OUT); box(7, -17, 2, 3, a[4]); box(7, -4, 2, 12, hx("#b8c0d8")); box(5, -4, 6, 1, hx("#d8a038")); box(7, 7, 2, 1, OUT);
+  } else if (c === "Y") {
+    box(0, -16, 16, 31, OUT); box(1, -15, 14, 29, hx("#d8a038")); box(1, -15, 14, 1, hx("#f8e080")); box(1, -15, 1, 29, hx("#f8e080")); box(4, -11, 8, 16, hx("#b82848")); box(4, -11, 2, 16, hx("#e05060")); box(3, 5, 10, 5, hx("#e05060")); box(3, 8, 10, 3, hx("#902040")); for (const x of [1, 7, 13]) { box(x, -18, 2, 3, hx("#f8e080")); p(x, -19, hx("#fff8d0")); } box(7, -14, 2, 2, hx("#60e8f8"));
   } else paintTileDetail(P, c, tx, ty, s, map);
 }
 
@@ -327,6 +351,8 @@ paintMapInner = function (map) {
   // grass may only be nibbled back by terrain, never the reverse, so hard floors keep their own square edge
   const hard = "KGMPIAv", water = [];
   const fuzz = (x, y) => ((x * 7 + y * 3) % 5 === 0 ? 1 : (x * 3 + y * 5) % 7 < 2 ? 0.5 : 0);
+  const TR = tallRamp(G); G.edge = G.edge || mixc(G.grass[0], G.tall[1], 0.45);
+  const BL = [2.6, 1, 3.4, 0.4, 2, 3, 0.8, 1.8, 0, 3.2, 1.4], blade = (x, y) => BL[(x + (y >> 2) * 3) % 11] * 0.75;   // blades leaning over every soft edge
   const wave = (x, y, ph) => pg(PG.water[0], x + (((y >> 2) & 1) ? ph : -ph) * 2, y + ph * 0);
   // how much rock lies in each direction: cliffs show a band of face and open onto high ground behind it
   const RD = F.rock && (() => { const mkd = () => new Uint8Array(w * h), o = { s: mkd(), n: mkd(), e: mkd(), w: mkd() }, f = F.rock, run = (a, i, p) => { a[i] = f[i] > 0 ? (p < 0 ? 200 : Math.min(200, a[p] + 1)) : 0; };
@@ -340,7 +366,7 @@ paintMapInner = function (map) {
   };
   if (F.water) for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { const i = y * w + x; if (F.water[i] < 5) F.water[i] += (Math.sin(x * 0.36 + y * 0.1) + Math.sin(y * 0.33 - x * 0.08 + 2)) * 0.9; }
   for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
-    const i = y * w + x, c = under[y >> 4][x >> 4]; let col = G.grass[pg(PG.grass, x, y)]; const wob = (Math.sin(x * 0.41 + y * 0.13) + Math.sin(y * 0.37 - x * 0.09 + 2)) * 0.75;
+    const i = y * w + x, c = under[y >> 4][x >> 4]; let col = lawn(G.grass, x, y); const wob = (Math.sin(x * 0.41 + y * 0.13) + Math.sin(y * 0.37 - x * 0.09 + 2)) * 0.75;
     if (hard.includes(c)) {
       if (c === "K" || c === "G" || c === "M") {
         const X = x >> 4, Y = y >> 4, wl = (a, b) => "KGM".includes(at(a, b)) || !m[b] || !m[b][a]; let k = pg(PG.wall, x, y); const face = !wl(X, Y + 1) || !wl(X, Y + 2) || c === "G";
@@ -352,23 +378,24 @@ paintMapInner = function (map) {
       P.set(x, y, col); continue;
     }
     let d;
-    if (F.dirt && (d = F.dirt[i] + wob - fuzz(x, y)) > -1) col = d < 0.3 ? G.dirt[1] : d < 1.6 ? G.dirt[3] : G.dirt[pg(PG.dirt, x, y)];
-    if (F.sand && (d = F.sand[i] + wob - fuzz(x, y)) > -1.2) col = d < 0 ? G.sand[0] : d < 1.4 ? G.sand[1] : G.sand[pg(PG.sand, x, y)];
+    if (F.dirt && (d = F.dirt[i] + wob - blade(x, y)) > -1) col = d < 0 ? G.edge : d < 1.3 ? G.dirt[1] : G.dirt[pg(PG.dirt, x, y)];
+    if (F.sand && (d = F.sand[i] + wob - blade(x, y)) > -1) col = d < 0 ? (F.dirt && F.dirt[i] > 3 ? G.dirt[1] : G.edge) : d < 1.2 ? G.sand[1] : G.sand[pg(PG.sand, x, y)];
     if (F.pave && (d = F.pave[i]) > -0.5) col = d < 0.6 ? G.pave[0] : G.pave[pg(PG.pave, x, y)];
-    if (F.tall && (d = F.tall[i]) > 0) col = G.tall[d < 1 ? 1 : 2];
+    if (F.tall && (d = F.tall[i] + wob * 0.6) > 0) col = d < 1.5 && (x + y) % 3 ? G.grass[0] : TR[1];
     if (F.water && (d = F.water[i]) > -2.6) { if (d > 0) { col = waterCol(x, y, d, 0); water.push(i); } else col = G.rock[d < -1.6 ? 1 : 3]; }
     if (F.rock && (d = F.rock[i] - fuzz(x, y) * 0.8) > -0.6) {
       const sd = RD.s[i], nd = RD.n[i], ld = Math.min(RD.e[i], RD.w[i]), top = sd - 15 - fuzz(x, y) * 2 > 0 && nd - 5 > fuzz(x, y) && ld - 8 - fuzz(y, x) * 2 > 0;
-      if (top) { const near = Math.min(sd - 15, nd - 5, ld - 8) < 3; col = HI[near ? 3 : pg(PG.grass, x, y)]; }
+      if (top) { const near = Math.min(sd - 15, nd - 5, ld - 8) < 3; col = near ? HI[3] : lawn(HI, x, y); }
       else { const row = Math.floor(y / 7), u = ((x + (row & 1) * 5) % 10) - 4.5, v = (y % 7) - 3, q = Math.hypot(u / 5, v / 3.8);
         col = G.rock[d < 0.4 ? 0 : nd < 3 && sd > 9 ? 5 : sd < 3 ? 1 : q > 1 ? 1 : u + v * 1.4 < -2.4 ? 4 : u + v < 1.4 ? 3 : 2]; }
       P.solid[i] = 1;
     }
     P.set(x, y, col);
   }
-  for (let ty = 0; ty < th; ty++) for (let tx = 0; tx < tw; tx++) if (m[ty][tx] === ";") {
-    const d = tallFor(map).data[0]; for (let j = 0; j < 16; j++) for (let i = 0; i < 16; i++) { const k = (j * 16 + i) * 4; if (d[k + 3]) P.set(tx * 16 + i, ty * 16 + j, [d[k], d[k + 1], d[k + 2]]); }
-  }
+  // whole clumps, row by row: at the sides of a field they spill half over the lawn instead of being cut square
+  for (let ty = 0; ty < th; ty++) for (const row of [4, 7, 12, 15]) for (let tx = 0; tx < tw; tx++) if (m[ty][tx] === ";") for (const [cx, yb] of CLUMPS) if (yb === row) clumpAt((x, y, ch) => { const X = tx * 16 + x, Y = ty * 16 + y; if (X >= 0 && X < w && Y >= 0 && !"kWHKGM".includes(at(X >> 4, Y >> 4))) P.set(X, Y, TR[ch]); }, cx, yb, 0);
+  // everything that stands on the ground presses a soft shade into it
+  for (let ty = 0; ty < th; ty++) for (let tx = 0; tx < tw; tx++) if ("FSCRdrsYIAU".includes(m[ty][tx])) { const wide = "FSC".includes(m[ty][tx]) ? 9 : 7; for (let y = 12; y < 19; y++) for (let x = -2; x < 18; x++) if (((x - 7.5) / wide) ** 2 + ((y - 14.5) / 3.6) ** 2 < 1) { const X = tx * 16 + x, Y = ty * 16 + y; if (X >= 0 && X < w && Y < h) P.mul(X, Y, 0.84); } }
   for (let ty = 0; ty < th; ty++) for (let tx = 0; tx < tw; tx++) { const c = m[ty][tx]; if (!"FSCHcRdwfrsgYIAGU".includes(c)) continue; P.curBase = "FSCdrsYIAU".includes(c) ? ty * 16 + 15 : 0; gbaTile(P, c, tx, ty, s + tx * 3 + ty, map, G); P.curBase = 0; }
   // signs, banners and the gate keep their sprites
   const layer = document.createElement("canvas"); layer.width = w; layer.height = h; const lg = layer.getContext("2d"); lg.imageSmoothingEnabled = false;
