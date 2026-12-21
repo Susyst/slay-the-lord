@@ -547,9 +547,9 @@ async function mapScreen() {
       labels.img = mk(W, H, x => REGION_MAP.forEach((r, i) => {
         const lab = seen[i] ? r.label : "?????", lw = textWidth(lab);
         const lx = MAPX + r.x - (lw >> 1), ly = MAPY + r.y + r.ly;
-        R(x, "#384058", lx - 3, ly - 2, lw + 6, FONT_H + 3); R(x, "#f8f8f8", lx - 2, ly - 1, lw + 4, FONT_H + 1);
-        drawText(x, lab, lx, ly, seen[i] ? (r.id === here ? "#d83830" : "#404858") : "#a0a0b0", null);
-        if (!seen[i]) drawText(x, "?", MAPX + r.x - 2, MAPY + r.y - 4, "#607090", "#ffffff");
+        R(x, "#05070a", lx - 3, ly - 2, lw + 6, FONT_H + 3); R(x, "#1e2532", lx - 2, ly - 1, lw + 4, FONT_H + 1);
+        drawText(x, lab, lx, ly, seen[i] ? (r.id === here ? "#f0b858" : "#e6dcc8") : "#6c7688", null);
+        if (!seen[i]) drawText(x, "?", MAPX + r.x - 2, MAPY + r.y - 4, "#d8dce4", "#2c3442");
       }));
     }
     c.drawImage(labels.img, 0, 0);
@@ -564,7 +564,7 @@ async function mapScreen() {
     }
 
     // the reticle on whatever the cursor is over
-    const r = REGION_MAP[cur], sel = Math.floor(t / 150) % 2 ? "#e83830" : "#ffffff";
+    const r = REGION_MAP[cur], sel = Math.floor(t / 150) % 2 ? "#f0c870" : "#a07838";
     const bx = MAPX + r.x - 13, by = MAPY + r.y - 12, bw = 26, bh = 24;
     for (const [ox, oy, sx, sy] of [[0, 0, 1, 1], [bw, 0, -1, 1], [0, bh, 1, -1], [bw, bh, -1, -1]]) {
       R(c, sel, bx + ox - (sx < 0 ? 5 : 0), by + oy - (sy < 0 ? 0 : 0), 6, 1);

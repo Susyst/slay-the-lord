@@ -497,9 +497,9 @@ const World = {
       let y = 18, lastSide = null;
       list.slice(scroll, scroll + vis).forEach((r, k) => {
         const i = k + scroll, on = i === cur;
-        if (r.side !== lastSide && r.side === "vault" && k > 0) { R(c, "#305890", 4, y, 232, 1); y += 2; }
+        if (r.side !== lastSide && r.side === "vault" && k > 0) { R(c, "#c09450", 4, y, 232, 1); y += 2; }
         lastSide = r.side;
-        R(c, on ? "#e07038" : "#486890", 4, y, 232, 13); R(c, on ? "#fff0c8" : r.side === "party" ? "#e8f4e0" : "#f0f4f8", 5, y + 1, 230, 11);
+        R(c, on ? "#c09450" : "#3c485c", 4, y, 232, 13); R(c, on ? "#343c4a" : r.side === "party" ? "#222a38" : "#171c26", 5, y + 1, 230, 11);
         c.drawImage(MON_ART[r.m.id].front, 8, y - 1, 14, 14);
         drawText(c, monName(r.m), 26, y + 2, INK, INK_SH); drawText(c, "Lv" + r.m.level, 110, y + 2, INK, INK_SH);
         R(c, TYPE_COLOR[monType(r.m)], 140, y + 2, 8, 8);
