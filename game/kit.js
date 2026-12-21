@@ -61,8 +61,8 @@ async function kitScreen() {
     // the soldier, turning slowly, wearing whatever the cursor is on
     const dir = ["down", "right", "up", "left"][Math.floor(spin / 300) % 4];
     const fr = spr[dir].idle[Math.floor(t / 520) % spr[dir].idle.length];
-    c.fillStyle = "rgba(0,0,0,.3)"; c.fillRect(26, 112, 32, 3); c.fillRect(31, 111, 22, 5);
-    c.drawImage(fr, 0, 0, 48, 48, 18, 44, 48, 48);
+    c.fillStyle = "rgba(0,0,0,.3)"; c.fillRect(24, 110, 32, 3); c.fillRect(29, 109, 22, 5);
+    c.drawImage(fr, 0, 0, 48, 48, -8, 26, 96, 96);
     drawText(c, Game.player.name, 42 - (textWidth(Game.player.name) >> 1), 120, "#e8c870", null);
     frameBox(c, 76, 14, 160, 102);
     list.slice(top, top + 7).forEach((o, i) => {
@@ -589,9 +589,9 @@ async function mapScreen() {
       labels.img = mk(W, H, x => REGION_MAP.forEach((r, i) => {
         const lab = seen[i] ? r.label : "?????", lw = textWidth(lab);
         const lx = MAPX + r.x - (lw >> 1), ly = MAPY + r.y + r.ly;
-        R(x, "rgba(8,6,12,.72)", lx - 2, ly - 1, lw + 4, FONT_H + 1);
-        drawText(x, lab, lx, ly, seen[i] ? (r.id === here ? "#7ad66a" : "#e6dcc8") : "#7a7488", "#0a080c");
-        if (!seen[i]) drawText(x, "?", MAPX + r.x - 2, MAPY + r.y - 4, "#6a6478", "#0a080c");
+        R(x, "#384058", lx - 3, ly - 2, lw + 6, FONT_H + 3); R(x, "#f8f8f8", lx - 2, ly - 1, lw + 4, FONT_H + 1);
+        drawText(x, lab, lx, ly, seen[i] ? (r.id === here ? "#d83830" : "#404858") : "#a0a0b0", null);
+        if (!seen[i]) drawText(x, "?", MAPX + r.x - 2, MAPY + r.y - 4, "#607090", "#ffffff");
       }));
     }
     c.drawImage(labels.img, 0, 0);
@@ -606,7 +606,7 @@ async function mapScreen() {
     }
 
     // the reticle on whatever the cursor is over
-    const r = REGION_MAP[cur], sel = Math.floor(t / 150) % 2 ? "#f0dc98" : "#a08c48";
+    const r = REGION_MAP[cur], sel = Math.floor(t / 150) % 2 ? "#e83830" : "#ffffff";
     const bx = MAPX + r.x - 13, by = MAPY + r.y - 12, bw = 26, bh = 24;
     for (const [ox, oy, sx, sy] of [[0, 0, 1, 1], [bw, 0, -1, 1], [0, bh, 1, -1], [bw, bh, -1, -1]]) {
       R(c, sel, bx + ox - (sx < 0 ? 5 : 0), by + oy - (sy < 0 ? 0 : 0), 6, 1);

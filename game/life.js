@@ -87,7 +87,7 @@ const Life = {
       if (!h[2] && bio.air.includes("ember") || !h[2] && Math.random() < 0.3)
         if (Math.random() < 0.3) this.add({ kind: "ember", x: h[0] + (Math.random() - 0.5) * 6, y: h[1] + 4, vx: (Math.random() - 0.5) * 0.2, vy: -0.5 - Math.random() * 0.3, t: 0, life: 40 + Math.random() * 30, col: Math.random() < 0.4 ? "#ffd27a" : "#ff8a3a" });
       if (Math.random() < (h[2] ? 0.018 : 0.05) && this.things.filter(o => o.kind === "smoke").length < 9)
-        this.add({ kind: "smoke", x: h[0] + (Math.random() - 0.5) * 4, y: h[1] - (h[2] ? 10 : 2), vx: 0.05, vy: -0.22 - Math.random() * 0.1, t: 0, life: 90 + Math.random() * 40, r: 1 + Math.random(), col: h[2] ? "#9a9088" : "#7a7068" });
+        this.add({ kind: "smoke", x: h[0] + (Math.random() - 0.5) * 4, y: h[1] - (h[2] ? 10 : 2), vx: 0.05, vy: -0.22 - Math.random() * 0.1, t: 0, life: 90 + Math.random() * 40, r: 1 + Math.random(), col: h[2] ? "#f0f0f8" : "#d8d8e4" });
     }
 
     // the water is never quite still
@@ -168,7 +168,7 @@ const Life = {
         case "leaf": ctx.globalAlpha = Math.min(1, k / 40) * 0.8; R(ctx, o.col, X, Y, Math.sin(o.t / 9) > 0 ? 2 : 1, 1); ctx.globalAlpha = 1; break;
         case "smoke": {
           const r = Math.max(1, Math.round(o.r));
-          ctx.globalAlpha = Math.min(0.42, k / 150) * 0.9;
+          ctx.globalAlpha = Math.min(0.6, k / 100);
           R(ctx, o.col, X - r, Y, r * 2 + 1, 1);                                  // a diamond reads as a puff where a square reads as a crate
           for (let i = 1; i <= r; i++) { const w = r - i; R(ctx, o.col, X - w, Y - i, w * 2 + 1, 1); R(ctx, o.col, X - w, Y + i, w * 2 + 1, 1); }
           ctx.globalAlpha = 1; break;

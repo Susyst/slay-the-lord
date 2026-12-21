@@ -490,16 +490,16 @@ const World = {
     let cur = 0, scroll = 0;
     const rows = () => [...Game.party.map(m => ({ m, side: "party" })), ...Game.vault.map(m => ({ m, side: "vault" }))];
     const draw = (c) => {
-      R(c, "#121016", 0, 0, W, H); for (let y = 0; y < H; y += 8) R(c, "#16131b", 0, y, W, 4);
+      drawDossierBg(c, 0, "");
       const list = rows(), vis = 8; if (cur < scroll) scroll = cur; if (cur >= scroll + vis) scroll = cur - vis + 1;
       frameBox(c, 0, 0, W, 16); drawText(c, "SOUL VAULT", 8, 4, "#fcd888", INK_SH);
       const hdr = `LINKS ${Game.party.length}/${Game.cap()}   STORED ${Game.vault.length}`; drawText(c, hdr, 232 - textWidth(hdr), 4, INK, INK_SH);
       let y = 18, lastSide = null;
       list.slice(scroll, scroll + vis).forEach((r, k) => {
         const i = k + scroll, on = i === cur;
-        if (r.side !== lastSide && r.side === "vault" && k > 0) { R(c, "#4a3a24", 4, y, 232, 1); y += 2; }
+        if (r.side !== lastSide && r.side === "vault" && k > 0) { R(c, "#305890", 4, y, 232, 1); y += 2; }
         lastSide = r.side;
-        R(c, on ? "#c8a050" : r.side === "party" ? "#4a3a24" : "#2a3a44", 4, y, 232, 13); R(c, on ? "#3a2c20" : "#1c1a24", 5, y + 1, 230, 11);
+        R(c, on ? "#e07038" : "#486890", 4, y, 232, 13); R(c, on ? "#fff0c8" : r.side === "party" ? "#e8f4e0" : "#f0f4f8", 5, y + 1, 230, 11);
         c.drawImage(MON_ART[r.m.id].front, 8, y - 1, 14, 14);
         drawText(c, monName(r.m), 26, y + 2, INK, INK_SH); drawText(c, "Lv" + r.m.level, 110, y + 2, INK, INK_SH);
         R(c, TYPE_COLOR[monType(r.m)], 140, y + 2, 8, 8);
@@ -590,7 +590,7 @@ const World = {
       });
     }
     A.globalCompositeOperation = "source-atop";
-    const tint = { night: "rgba(14,16,44,0.4)", dusk: "rgba(44,18,62,0.3)" }[this.map.mood];
+    const tint = { night: "rgba(24,28,88,0.2)", dusk: "rgba(60,24,90,0.12)" }[this.map.mood];
     if (tint) { A.fillStyle = tint; A.fillRect(0, 0, W, H); }
     for (const L of tint ? this.map.lights || [] : []) {
       const lx = L.x - cx, ly = L.y - cy; if (lx < -60 || ly < -60 || lx > W + 60 || ly > H + 60) continue;

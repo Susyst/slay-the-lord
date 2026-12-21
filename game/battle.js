@@ -551,8 +551,7 @@ function monLine(id) {
   return line;
 }
 function drawSummary(ctx, m, page) {
-  R(ctx, "#121016", 0, 0, W, H);
-  for (let y = 0; y < H; y += 8) R(ctx, "#16131b", 0, y, W, 4);
+  drawDossierBg(ctx, 0, "");
   const sp = SPECIES[m.id], types = sp.types;
   frameBox(ctx, 0, 0, W, 18);
   drawText(ctx, monName(m).toUpperCase(), 8, 5, "#fcd888", INK_SH); drawText(ctx, "Lv" + m.level, 100, 5, INK, INK_SH);
