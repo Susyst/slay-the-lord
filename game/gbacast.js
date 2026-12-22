@@ -1057,8 +1057,8 @@ gbaFrame = function (L, K, dir, p, flash) {
   }
   for (const [a, b, w, h] of p.sw || []) px(a, b, "#ffffff", w, h);
   const c = document.createElement("canvas"); c.width = c.height = CW; const g = c.getContext("2d"), im = g.createImageData(CW, CW), out = new Uint32Array(im.data.buffer), put = (X, Y, v) => { if (v && X >= 0 && Y >= 0 && X < CW && Y < CW) out[Y * CW + X] = v; };
-  const dup = [15 + by, 17 + by, 23, 25], grow = dup.length, up = y => dup.filter(d => d >= y).length;         // rows drawn twice: chest, waist, thigh, shin
-  const body = q => { for (let y = -21; y < 40; y++) { const n = dup.includes(y) ? 2 : 1, dy = 13 + y - up(y); for (let k = 0; k < n; k++) for (let X = 0; X < CW; X++) put(X, dy + k, q.buf[(Y0 + y) * SW + X + 8]); } };
+  const skip = [15 + by, 17 + by, 23, 27], grow = -skip.length, up = y => -skip.filter(d => d > y).length;         // rows left out (chest, waist, thigh, boot) so a full figure stands 24 high
+  const body = q => { for (let y = -21; y < 40; y++) { if (skip.includes(y)) continue; const n = 1, dy = 13 + y - up(y); for (let k = 0; k < n; k++) for (let X = 0; X < CW; X++) put(X, dy + k, q.buf[(Y0 + y) * SW + X + 8]); } };
   const cut = side ? [3, 6, 8, 13] : [3, 5, 10, 12], rows = [2, 5, 9], ox = 16 + bx + (p.hx || 0), oy = 13 + by + (p.hy || 0) - grow;
   body(xU);
   for (let X = -16; X < 32; X++) { if (cut.includes(X)) continue; const dx = X + cut.filter(v => v > X).length - 2; for (let y = -14; y < 30; y++) if (!rows.includes(y)) put(ox + dx, oy + y + rows.filter(v => v > y).length, xH.buf[(Y0 + y) * SW + X0 + X]); }

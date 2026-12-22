@@ -320,7 +320,7 @@ const GPOSE = (() => {
     walk: [D({ legs: [[-4, 0], [4, 0]], na: 3, fa: -4 }), D({ legs: [[-1, -1], [0, 0]], by: -1 }), D({ legs: [[4, 0], [-4, 0]], na: -3, fa: 3 }), D({ legs: [[0, 0], [-1, -1]], by: -1 })],
     run: [D({ legs: [[-6, -1], [5, 0]], na: 5, fa: -5, bx: 1, cl: -4 }), D({ legs: [[-4, -1], [2, 0]], na: 2, fa: -2, bx: 1, by: -1, cl: -3 }), D({ legs: [[1, -1], [0, 0]], bx: 1, by: -1, cl: -2 }),
           D({ legs: [[5, 0], [-6, -1]], na: -4, fa: 4, bx: 1, cl: -4 }), D({ legs: [[2, 0], [-4, -1]], na: -2, fa: 2, bx: 1, by: -1, cl: -3 }), D({ legs: [[0, 0], [1, -1]], bx: 1, by: -1, cl: -2 })],
-    attack: [D({ sp: [-7, 18, 15, 18], front: 1, na: -2, bx: -1 }), D({ legs: [[-5, 0], [4, 0]], sp: [4, 18, 30, 18], front: 1, na: 5, bx: 2, cl: -3, sw: [[21, 15, 6, 1], [22, 21, 5, 1]] }), D({ sp: [-2, 18, 22, 18], front: 1, na: 2, bx: 1 })], hurt: [D({ bx: -2, hx: -1, by: -1, na: -3 })] };
+    attack: [D({ sp: [-7, 20, 15, 20], front: 1, na: -2, bx: -1 }), D({ legs: [[-5, 0], [4, 0]], sp: [4, 20, 30, 20], front: 1, na: 5, bx: 2, cl: -3, sw: [[21, 16, 6, 1], [22, 24, 5, 1]] }), D({ sp: [-2, 20, 22, 20], front: 1, na: 2, bx: 1 })], hurt: [D({ bx: -2, hx: -1, by: -1, na: -3 })] };
   return { down: ["front", front], up: ["back", back], right: ["side", side] };
 })();
 buildChar = function (o) {
