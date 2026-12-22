@@ -340,7 +340,7 @@ const Battle = {
     ctx.drawImage(pf, 178 + slide - pf.width / 2, 64 - pf.ry - 1);
     ctx.drawImage(pm, 62 - slide - pm.width / 2, 110 - pm.ry - 1);
     if (this.show.trainer && this.trainer) {          // same pixel scale as everything else, standing on the far platform
-      const spr = CHAR[this.trainer.look].down.idle[0], tx = 178 - 24 + slide + this.trainerX;
+      const spr = CHAR[trainerLook(this.trainer)].down.idle[0], tx = 178 - 24 + slide + this.trainerX;
       monShadow(ctx, tx + 24, 65, 9);
       ctx.drawImage(spr, tx, 65 - 44);
     }
