@@ -13,8 +13,8 @@ const CAST = {
 ..xsSSSSSSSSsx..
 ..xsSSSSSSSSsx..
 .xxsSSSSSSSSsxx.
-xSfsSSKSSKSSsfSx
-xsfssSESSESssfsx
+.xfsSSKSSKSSsfx.
+.xfssSESSESssfx.
 .xxfsSSSSSSsfxx.
 ...xffsSSsffx...
 ....xxxxxxxx....`), back: pt(`
@@ -26,8 +26,8 @@ xsfssSESSESssfsx
 ..xsSSSSSSSSsx..
 ..xssSSSSSSssx..
 .xxsssSSSSsssxx.
-xSxsssssssssfxSx
-xsxffssssssffxsx
+.xxsssssssssfxx.
+.xxffssssssffxx.
 .xxxfffssfffxxx.
 ...xxffffffxx...
 ....xxxxxxxx....`), side: pt(`
@@ -375,9 +375,9 @@ ovvvvvvvvvvvvwwo
 .oooowwwwwwoooo.`) },
     band: { front: pt(`
 ....oNNNNNNo....
-..ooNNNXXNNNoo..
-.oNNNNXXXXNNN0o.
-.o0NNNNXXNNN00o.
+..ooNNNNNNNNoo..
+.oNNNNNNNNNNN0o.
+.o0NNNNNNNNN00o.
 ..o0000000000o..`), back: pt(`
 ................
 ..oNNNNNNNNNNo..
@@ -386,9 +386,9 @@ ovvvvvvvvvvvvwwo
 ..oN0oo..oN0oo..
 ..oN0o....oNo...`), side: pt(`
 .....oNNNNNo....
-...ooNNNNNXXo...
-..oNNNNNNXXXXo..
-.oNNNNNNNNXX0o..
+...ooNNNNNNNo...
+..oNNNNNNNNNNo..
+.oNNNNNNNN000o..
 .oo0000000000o..`) },
     sedge: { front: pt(`
 .......oo.......
@@ -427,8 +427,8 @@ oYyYYyXXyYYyYo..
     bandana: { front: pt(`
 .....oooooo.....
 ...ooQQQQqqoo...
-..oQQQQNQqqqvo..
-.oQQNQQQqqNqqvo.
+..oQQQQqQqqqvo..
+.oQQqQQQqqqqqvo.
 .oQQQQqqqqqqqvo.
 .ovvvvvvvvvvvwo.
 ..ooooooooooooo.
@@ -436,8 +436,8 @@ oYyYYyXXyYYyYo..
 .............oo.`), back: pt(`
 .....oooooo.....
 ...ooQQQQqqoo...
-..oQQQQNQqqqvo..
-.oQQNQQQqqNqqvo.
+..oQQQQqQqqqvo..
+.oQQqQQQqqqqqvo.
 .oQQQQqqqqqqqvo.
 .ovvvvoqvovvvwo.
 ..ooooqqvvooooo.
@@ -445,8 +445,8 @@ oYyYYyXXyYYyYo..
 .....oo.oo......`), side: pt(`
 .....oooooo.....
 ...ooQQQQqqoo...
-..oQQQQNQqqqvo..
-.oQQNQQQqqNqqvo.
+..oQQQQqQqqqvo..
+.oQQqQQQqqqqqvo.
 .oQQQQqqqqqqqvo.
 oqvvvvvvvvvvvwo.
 qqvooooooooooo..
@@ -981,11 +981,15 @@ CAST.hat.sedge.back = CAST.hat.sedge.side = CAST.hat.sedge.front; CAST.hat.crown
 
 const HAIR_BY_INDEX = ["swept", "spiky", "long", "crop", "tail"];
 const edgeOf = (h, k = 0.5) => { const c = rgb(h), m = (c[0] + c[1] + c[2]) / 3; return hexOf(c.map((v, i) => (m + (v - m) * 1.15) * k + [4, 2, 14][i])); };
+// drawing sheets as plain pixel arrays: thousands of tiny rectangles cost far less this way than through a canvas
+const SW = CW + 16, PACK = {};
+const pack = h => PACK[h] || (PACK[h] = (([r, g, b]) => (255 << 24 | b << 16 | g << 8 | r) >>> 0)(rgb(h)));
+const SHEETS = [0, 1, 2].map(() => ({ buf: new Uint32Array(SW * SW), col: 0, set fillStyle(h) { this.col = pack(h); }, fillRect(x, y, w, h) { for (let j = Math.max(0, y); j < Math.min(SW, y + h); j++) for (let i = Math.max(0, x); i < Math.min(SW, x + w); i++) this.buf[j * SW + i] = this.col; } }));
 gbaFrame = function (L, K, dir, p, flash) {
-  const c = document.createElement("canvas"); c.width = c.height = CW; const x = c.getContext("2d"), X0 = 16, Y0 = 14, W0 = L.who, back = dir === "back", side = dir === "side";
+  const [xU, xH, xO] = SHEETS; SHEETS.forEach(q => q.buf.fill(0)); let x = xU; const X0 = 24, Y0 = 22, W0 = L.who, back = dir === "back", side = dir === "side";
   const st = (rows, dx, dy, o = {}) => rows && rows.forEach((r, j) => { const sh = Math.round((o.lean || 0) * j / Math.max(1, rows.length - 1)); [...r].forEach((ch, i) => { if (ch === ".") return; const col = ch === "o" ? o.edge || K.o : K[ch]; if (!col) return; const X = dx + sh + (o.flip ? r.length - 1 - i : i); if (o.from !== undefined && X < o.from) return; x.fillStyle = col; x.fillRect(X0 + X, Y0 + dy + j, 1, 1); }); });
   const px = (a, b, col, w = 1, h = 1) => { x.fillStyle = col; x.fillRect(X0 + a, Y0 + b, w, h); };
-  const by = p.by || 0, bx = p.bx || 0, hx0 = bx + (p.hx || 0), hy = by + (p.hy || 0), [l1, l2] = p.legs, big = W0.big ? 1 : 0;
+  const by = p.by || 0, bx = p.bx || 0, hx0 = 0, hy = 0, [l1, l2] = p.legs, big = W0.big ? 1 : 0;
   const armS = W0.arms === "bare" ? CAST.armB : L.pauldron || W0.arms === "plate" ? CAST.armM : CAST.arm, aE = armS === CAST.armM ? K.oM : K.oT, long = W0.body === "robe";
   const spear = () => {
     if (!L.weapon || !p.sp) return; const [x0, y0, x1, y1] = p.sp, vert = x0 === x1, dr = Math.sign(vert ? y1 - y0 : x1 - x0), n = Math.abs(vert ? y1 - y0 : x1 - x0);
@@ -1028,7 +1032,7 @@ gbaFrame = function (L, K, dir, p, flash) {
     st(armS, 7, 13 + by, { lean: p.fa || 0, edge: aE }); if (L.cloak) st(BD.cloakSide, bx - 1, 12 + by, { lean: p.cl || 0, edge: K.oC });
     leg(l1); leg(l2); bodyAt("side"); if (W0.apron) st(CAST.apron.side, bx + 8, 13 + by); if (W0.tabard) st(CAST.tabard.side, bx + 7, 13 + by);
     if (!p.front) spear(); if (W0.item === "shield") st(CAST.item.shield, bx + 8, 14 + by, { edge: K.oM });
-    head("side"); if (W0.fur) st(CAST.fur.side, bx, 11 + by, { edge: "#40383c" }); scarf("side");
+    x = xH; head("side"); x = xO; if (W0.fur) st(CAST.fur.side, bx, 11 + by, { edge: "#40383c" }); scarf("side");
     if (["lantern", "staff"].includes(W0.item)) st(CAST.item[W0.item], bx + 11, 3 + by, { edge: "#2a1a14" });
     if (p.front) spear(); if (["wrench", "ladle", "shovel", "book"].includes(W0.item)) st(CAST.item[W0.item], bx + 9, 17 + by, { edge: "#241c20" }); if (W0.item === "rod") st(CAST.item.rod, bx + 9, 5 + by, { edge: "#2a1a14" });
     st(armS, 6 + bx, 13 + by, { lean: p.na || 0, edge: aE }); if (W0.shoulders) st(CAST.pauldron, 5 + bx, 11 + by, { edge: K.oM }); if (L.cloak && L.drape) st(BD.mantleSide, bx, 12 + by, { edge: K.oC }); if (L.cloak && L.drape) scarf("side");
@@ -1043,8 +1047,8 @@ gbaFrame = function (L, K, dir, p, flash) {
     if (!back && L.cloak && L.drape) st(BD.mantle, bx, 12 + by, { edge: K.oC }); if (back && L.cloak) st(BD.cloakBack, bx, 12 + by, { edge: K.oC });
     if (back && W0.item === "bow") st(CAST.item.bow, bx + 4, 11 + by, { edge: "#2a1a14" });
     if (W0.shoulders) { st(CAST.pauldron, -1 - big + bx, 11 + by, { edge: K.oM }); st(CAST.pauldron, 11 + big + bx, 11 + by, { flip: true, edge: K.oM }); }
-    head(dir); if (W0.fur) st(CAST.fur.front, bx, 11 + by, { edge: "#40383c" }); scarf(dir);
-    if (L.beard && !back && W0.beard === "long") st(CAST.beardLong, hx0 + 2, hy + 8, { edge: K.oH }); if (back && (W0.hair === "tail" || W0.hair === "long") && !["hood"].includes(W0.hat)) st(CAST.hair[W0.hair].back.map((r, j) => j < 9 ? "" : r), hx0, hy - 1, { edge: K.oH });
+    x = xH; head(dir); x = xO; if (W0.fur) st(CAST.fur.front, bx, 11 + by, { edge: "#40383c" }); scarf(dir);
+    x = xH; if (L.beard && !back && W0.beard === "long") st(CAST.beardLong, hx0 + 2, hy + 8, { edge: K.oH }); if (back && (W0.hair === "tail" || W0.hair === "long") && !["hood"].includes(W0.hat)) st(CAST.hair[W0.hair].back.map((r, j) => j < 9 ? "" : r), hx0, hy - 1, { edge: K.oH }); x = xO;
     if (!back) { spear(); if (L.weapon && p.sp) { const y = 17 + by + (p.la || 0); px(p.sp[0] - 1, y - 1, K.oG, 4, 4); px(p.sp[0], y, K.G, 2, 1); px(p.sp[0], y + 1, K.g, 2, 1); }
       const I = CAST.item[W0.item], r = p.ra || 0; if (["wrench", "ladle"].includes(W0.item)) { st(I, 12 + bx, 11 + by + r, { edge: "#241c20" }); px(13 + bx, 18 + by + r, K.S, 2, 2); } if (W0.item === "book") st(I, 9 + bx, 16 + by, { edge: "#40181c" }); if (W0.item === "satchel") { for (let i = 0; i < 8; i++) px(4 + i + bx, 13 + i + by - (i > 5 ? 1 : 0), "#5c4030"); st(I, 9 + bx, 19 + by, { edge: "#40302c" }); }
       if (W0.item === "shovel") st(I, 13 + bx, 14 + by, { edge: "#241c20" }); if (W0.item === "rod") st(I, 11 + bx, 4 + by + r, { edge: "#2a1a14" }); if (W0.item === "shield") st(I, 9 + bx, 14 + by + r, { edge: K.oM }); }
@@ -1052,7 +1056,18 @@ gbaFrame = function (L, K, dir, p, flash) {
     if (W0.raven) st(CAST.raven, back ? -2 + bx : 9 + bx, 5 + by - (p.hy ? 1 : 0), { flip: !back, edge: "#0c0a14" });
   }
   for (const [a, b, w, h] of p.sw || []) px(a, b, "#ffffff", w, h);
-  if (flash) { x.globalCompositeOperation = "source-atop"; x.fillStyle = "rgba(255,255,255,.75)"; x.fillRect(0, 0, CW, CW); }
+  const c = document.createElement("canvas"); c.width = c.height = CW; const g = c.getContext("2d"), im = g.createImageData(CW, CW), out = new Uint32Array(im.data.buffer), put = (X, Y, v) => { if (v && X >= 0 && Y >= 0 && X < CW && Y < CW) out[Y * CW + X] = v; };
+  const dup = [15 + by, 17 + by, 23, 25], grow = dup.length, up = y => dup.filter(d => d >= y).length;         // rows drawn twice: chest, waist, thigh, shin
+  const body = q => { for (let y = -21; y < 40; y++) { const n = dup.includes(y) ? 2 : 1, dy = 13 + y - up(y); for (let k = 0; k < n; k++) for (let X = 0; X < CW; X++) put(X, dy + k, q.buf[(Y0 + y) * SW + X + 8]); } };
+  const cut = side ? [3, 6, 8, 13] : [3, 5, 10, 12], rows = [2, 5, 9], ox = 16 + bx + (p.hx || 0), oy = 13 + by + (p.hy || 0) - grow;
+  body(xU);
+  for (let X = -16; X < 32; X++) { if (cut.includes(X)) continue; const dx = X + cut.filter(v => v > X).length - 2; for (let y = -14; y < 30; y++) if (!rows.includes(y)) put(ox + dx, oy + y + rows.filter(v => v > y).length, xH.buf[(Y0 + y) * SW + X0 + X]); }
+  body(xO);
+  // one light, high on the left: the far side falls away in two steps, and there is shade under the chin and any brim
+  const brim = W0.hat && !["helm", "goggles", "crown", "band"].includes(W0.hat), d = im.data;
+  for (let Y = 0; Y < CW; Y++) for (let X = 0; X < CW; X++) { const n = (Y * CW + X) * 4; if (!d[n + 3]) continue; let k = 1; if (X >= 25) k *= 0.87; if (X >= 28) k *= 0.85; if (Y >= 37) k *= 0.86; if (X > 16 && X < 31 && (Y === oy + 13 || Y === oy + 14)) k *= 0.76; if (brim && X > 17 && X < 30 && (Y === oy + 8 || Y === oy + 9)) k *= 0.8;
+    if (k < 1) { d[n] = d[n] * k + 14 * (1 - k); d[n + 1] = d[n + 1] * k + 10 * (1 - k); d[n + 2] = d[n + 2] * k + 30 * (1 - k); } if (flash) for (let q = 0; q < 3; q++) d[n + q] += (255 - d[n + q]) * 0.75; }
+  g.putImageData(im, 0, 0);
   return c;
 };
 const _lookColors = gbaLookColors;
@@ -1062,7 +1077,9 @@ gbaLookColors = function (L) {
   const S1 = sk[0].map((q, i) => q * 1.02 + [8, 2, -2][i]), S2 = sk[0].map((q, i) => q * [0.92, 0.76, 0.68][i]), S3 = sk[0].map((q, i) => q * [0.74, 0.54, 0.5][i]), S4 = sk[0].map((q, i) => q * [0.4, 0.24, 0.26][i]);
   Object.assign(K, { H: hr[0], h: hr[1], i: hr[2], j: hr[3], 1: hr[0], 2: hr[1], 3: hr[2], S: hexOf(S1), s: hexOf(S2), f: hexOf(S3), x: hexOf(S4), K: "#16121c", E: W0.hat === "helm" ? L.eyes : L.who.player ? L.eyes : "#40507c", e: L.eyesDim, Q: hat[0], q: hat[1], v: hat[2], w: hat[3], T: tu[0], t: tu[1], u: tu[2], M: ar[0], m: ar[1], n: ar[2], P: pa[0], p: pa[1], 4: pa[2], C: cl[0], c: cl[1], d: cl[2], A: ac[0], a: ac[1], z: ac[2], R: cr[0], r: cr[2], G: gl[0], g: gl[2], B: bo[0], b: bo[2],
     N: "#e6e0d4", 0: "#a8a4ac", X: "#c03840", Y: "#e8c060", y: "#a87830", l: "#90e0dc", L: "#5a3a28", o: "#1c1622" });
-  for (const [k, r] of [["oH", hr], ["oQ", hat], ["oT", tu], ["oM", ar], ["oP", pa], ["oC", cl], ["oA", ac], ["oR", cr], ["oG", gl]]) K[k] = edgeOf(r[2], 0.42);
+  const worn = h => { const c = rgb(h), l = c[0] * 0.3 + c[1] * 0.59 + c[2] * 0.11, t = l / 255; return hexOf(c.map((v, i) => (l + (v - l) * 0.66) * (1.07 - t * 0.24) + [3, 1, 0][i])); };
+  for (const k in K) if (/^#[0-9a-f]{6}$/i.test(K[k]) && !"EeKo".includes(k)) K[k] = worn(K[k]);
+  for (const [k, r] of [["oH", hr], ["oQ", hat], ["oT", tu], ["oM", ar], ["oP", pa], ["oC", cl], ["oA", ac], ["oR", cr], ["oG", gl]]) K[k] = edgeOf(worn(r[2]), 0.34);
   return K;
 };
 const _buildChar = buildChar;
@@ -1101,9 +1118,9 @@ const VARIANTS = {
   oda: alt("rookie", { skin: 3, hair: 1, tunic: RM.olive }, { hat: null, hair: "spiky", brow: null }), cook: alt("quarter", { skin: 1, hair: 4, tunic: RM.cream }, { hat: "bandana", hatRamp: RM.red, item: "ladle", apron: false, blush: true }), angler: alt("rookie", { skin: 0, hair: 2, tunic: RM.teal }, { hat: "sedge", hatRamp: RM.straw, item: "rod", slip: false, brow: null }), drillsgt: alt("officer", { skin: 2, hair: 1, beard: true, head: "bare", armor: 0, tunic: RM.olive, accentRamp: RM.gold }, { hat: "ranger", hatRamp: RM.brown, horns: false, shoulders: false, hair: "crop", brow: "stern" }),
   engineer: alt("rookie", { skin: 2, hair: 0, tunic: RM.rust }, { hat: "goggles", hair: "swept", item: "wrench", brow: null }), tracker: alt("scout", { skin: 2, hair: 1 }, { hat: "hood", hatRamp: RM.olive, hair: "long", freckles: false, brow: "stern" }), sapper: alt("rookie", { skin: 1, hair: 0, tunic: RM.brown }, { hat: "bandana", hatRamp: RM.navy, item: "shovel", scar: true }), digger: alt("rookie", { skin: 0, hair: 3, beard: true, tunic: RM.olive }, { hat: "kettle", item: "shovel", slip: false, brow: null }),
   medic2: alt("medic", { skin: 3, hair: 1 }, { hair: "crop" }), medic3: alt("medic", { skin: 0, hair: 4 }, { hair: "tail" }), medic4: alt("medic", { skin: 2, hair: 3, tunic: RM.navy }, { hat: "hood", hatRamp: RM.navy, hair: "swept", brow: "worry" }), quarter2: alt("quarter", { skin: 3, hair: 3 }, { hat: "bandana", hatRamp: RM.teal }), supply3: alt("quarter", { skin: 0, hair: 4 }, {}), supply4: alt("quarter", { skin: 1, hair: 0, beard: false }, { hair: "spiky" }),
-  mara: alt("grunt", { head: "bare", skin: 1, hair: 4, accent: 4 }, { hat: "hood", hatRamp: RM.black, hair: "tail", brow: "stern", tabard: false, scarf: true }), pell: alt("grunt", { head: "bare", skin: 0, hair: 2, weapon: null }, { hat: "cap", hatRamp: RM.red, item: "sword", hair: "long" }), ora: alt("grunt", { head: "bare", skin: 3, hairRamp: RM.snow }, { hat: null, hair: "tail", brow: "stern", scar: true }), rook: alt("grunt", { head: "bare", skin: 2, hair: 1 }, { hat: "kettle", hair: "crop", brow: "stern" }), pike: alt("grunt", {}, { plume: true }), kord: alt("officer", { armor: 2 }, { fur: true }), cobb: alt("grunt", { head: "bare", skin: 0, hair: 4, beard: true }, { hat: "kettle", hair: "crop", big: true, shoulders: true, tabard: false, brow: "stern" }), dune: alt("grunt", { head: "bare", skin: 2, hair: 0, accent: 1 }, { hat: "bandana", hatRamp: RM.rust, brow: "stern", scarf: true, tabard: false }), ilsk: alt("grunt", { cloakRamp: RM.navy, accent: 2 }, { fur: true }), tove: alt("grunt", { head: "bare", skin: 0, hair: 3 }, { hat: "hood", hatRamp: RM.navy, fur: true, tabard: true, hair: "swept", brow: "worry" }), fenn: alt("grunt", { armorRamp: RM.teal }, {}), mire: alt("grunt", { head: "bare", skin: 1, hair: 1 }, { hat: null, hair: "spiky", scar: true, brow: "stern" }),
+  mara: alt("grunt", { head: "bare", skin: 1, hair: 4, accent: 4 }, { hat: "hood", hatRamp: RM.black, hair: "tail", brow: "stern", tabard: false, scarf: true }), pell: alt("grunt", { head: "bare", skin: 0, hair: 2, weapon: null }, { hat: "cap", hatRamp: RM.red, item: "sword", hair: "long" }), ora: alt("grunt", { head: "bare", skin: 3, hairRamp: RM.snow, accentRamp: RM.navy, cloakRamp: RM.navy }, { hat: null, hair: "tail", brow: "stern", scar: true }), rook: alt("grunt", { head: "bare", skin: 2, hair: 1, beard: true, accentRamp: RM.olive, cloakRamp: RM.olive }, { fur: true,  hat: "kettle", hair: "crop", brow: "stern" }), pike: alt("grunt", { accentRamp: RM.black }, { plume: true }), kord: alt("officer", { armor: 2 }, { fur: true }), cobb: alt("grunt", { head: "bare", skin: 0, hair: 4, beard: true }, { hat: "kettle", hair: "crop", big: true, shoulders: true, tabard: false, brow: "stern" }), dune: alt("grunt", { head: "bare", skin: 2, hair: 0, beard: true, accentRamp: RM.rust, armorRamp: RAMP.leather, tunic: RM.brown, cloakRamp: RM.brown }, { hat: "bandana", hatRamp: RM.rust, brow: "stern", scarf: true, tabard: false }), ilsk: alt("grunt", { cloakRamp: RM.navy, accent: 2 }, { fur: true }), tove: alt("grunt", { head: "bare", skin: 0, hair: 3 }, { hat: "hood", hatRamp: RM.navy, fur: true, tabard: true, hair: "swept", brow: "worry" }), fenn: alt("grunt", { armorRamp: RM.teal, accentRamp: RM.teal, cloakRamp: RM.teal }, {}), mire: alt("grunt", { head: "bare", skin: 1, hair: 1, accentRamp: RM.rust, cloakRamp: RM.brown }, { shoulders: true,  hat: null, hair: "spiky", scar: true, brow: "stern" }),
   brunt: alt("officer", { head: "bare", skin: 2, hair: 4, beard: true, tunic: RM.rust, accentRamp: RM.black }, { hat: null, hair: "none", horns: false, big: true, brow: "stern", scar: true, item: "shovel", body: "tee", arms: "bare" }), salt: alt("officer", { head: "bare", skin: 0, hairRamp: RM.teal, tunic: RM.teal, accentRamp: RM.gold }, { hat: "cap", hatRamp: RM.teal, hair: "long", horns: false, patch: true, shoulders: false }), hale: alt("officer", { head: "bare", skin: 0, hair: 2, tunic: RM.navy, cloakRamp: RM.navy }, { hat: null, hair: "swept", horns: false, fur: true, brow: "stern" }), orse: alt("officer", { armor: 2 }, { plume: true, horns: false }), venn: alt("officer", { armorRamp: RM.snow, cloakRamp: RM.navy, tunic: RM.navy }, { fur: true }), seth: alt("elite", { armorRamp: RM.black, crest: CHAR_OPTS.accent[4] }, { horns: true, plume: false }),
-  fenwife: alt("keeper", { skin: 0, hair: 2, hairRamp: undefined, beard: false, tunic: RM.teal, accentRamp: RM.cream }, { hair: "long", eyes: null, blush: true }), pilgrim: alt("keeper", { skin: 1, hair: 0, hairRamp: undefined, beard: false, tunic: RM.brown }, { hat: "hood", hatRamp: RM.brown, hair: "swept", eyes: null, item: "staff" }), nenn: alt("keeper", { skin: 2, hairRamp: RM.snow, beard: false, tunic: RM.plum }, { hat: null, hair: "tail" }), bellring: alt("keeper", { skin: 1, tunic: RM.rust, beard: false }, { hat: null, hair: "none", eyes: null, item: "staff" }),
+  fenwife: alt("keeper", { skin: 0, hair: 2, hairRamp: undefined, beard: false, tunic: RM.teal, accentRamp: RM.cream }, { hair: "long", eyes: null, blush: true }), pilgrim: alt("keeper", { skin: 1, hair: 0, hairRamp: undefined, beard: false, tunic: RM.brown }, { hat: "hood", hatRamp: RM.brown, hair: "swept", eyes: null, item: "staff" }), nenn: alt("keeper", { skin: 2, hairRamp: RM.snow, beard: false, tunic: RM.plum }, { hat: null, hair: "tail" }), bellring: alt("keeper", { skin: 0, tunic: RM.red, beard: true, hair: 3, hairRamp: undefined }, { hat: null, hair: "none", eyes: null, item: "staff" }),
 };
 const visOf = (id, look) => { const v = VARIANTS[id]; if (!v) return look; const k = look + "~" + id; if (!CHAR[k]) CHAR[k] = buildChar(v); return k; };
 { const _l = World.load; World.load = function (...a) { const r = _l.apply(this, a); for (const n of this.map.npcs) n.vis = visOf(n.id, n.look); return r; };
